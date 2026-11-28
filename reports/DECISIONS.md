@@ -48,3 +48,11 @@
 | Thermal | Skipped by the tool | It has no power data. Manual estimate: U2 dissipates about 0.25 W at 2 W out (TQFN EP with thermal vias); U3 about 0.05 W. |
 
 kicad-happy is a second reviewer, not an electrical authority. A clean run doesn't prove the design is safe.
+
+## Reproducibility
+
+The full pipeline was re-run from a clean clone on 2026-11-28 and passed every gate (ERC 0, DRC 0 / 0 unconnected / 0 parity).
+`hardware/soundboard.kicad_sch` regenerates byte-identical. **Freerouting is not deterministic**: the same
+inputs gave 490 track segments where the committed board has 486. Treat the **committed**
+`hardware/soundboard.kicad_pcb` + `manufacturing/` (with `SHA256SUMS`) as the release candidate. Re-running
+`scripts/route.py` creates a new candidate that has to be reviewed again before ordering.
