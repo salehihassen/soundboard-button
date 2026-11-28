@@ -1,0 +1,25 @@
+{
+  "$comment": "Single source of truth for MCU pin assignment. Consumed by scripts/gen_schematic.py and scripts/gen_pinmap_header.py (firmware/main/pinmap.h). Module: ESP32-S3-WROOM-1-N8R8 (octal PSRAM: GPIO35-37 reserved; GPIO26-32 reserved for flash/PSRAM).",
+  "module": "ESP32-S3-WROOM-1-N8R8",
+  "pins": {
+    "CC1_SENSE":  {"gpio": 1,  "dir": "in",  "note": "ADC1_CH0, USB-C CC1 voltage via 10k for source-current detection"},
+    "CC2_SENSE":  {"gpio": 2,  "dir": "in",  "note": "ADC1_CH1, USB-C CC2 voltage via 10k"},
+    "I2S_BCLK":   {"gpio": 4,  "dir": "out"},
+    "I2S_LRCLK":  {"gpio": 5,  "dir": "out"},
+    "I2S_DOUT":   {"gpio": 6,  "dir": "out"},
+    "AMP_SD":     {"gpio": 7,  "dir": "out", "note": "MAX98357A SD_MODE via 22k; 100k pulldown keeps amp in shutdown during reset. High = left channel (firmware sends mono in both slots)"},
+    "BUTTON":     {"gpio": 8,  "dir": "in",  "active": "low", "note": "10k external pull-up, offboard button + onboard tact switch in parallel"},
+    "LED":        {"gpio": 9,  "dir": "out", "active": "high"},
+    "SD_CS":      {"gpio": 10, "dir": "out", "active": "low"},
+    "SD_MOSI":    {"gpio": 11, "dir": "out"},
+    "SD_SCK":     {"gpio": 12, "dir": "out"},
+    "SD_MISO":    {"gpio": 13, "dir": "in"},
+    "SD_DET":     {"gpio": 14, "dir": "in",  "active": "low", "note": "Hirose DM3AT detect switch to GND when card inserted; 10k pull-up"},
+    "AMP_PWR_EN": {"gpio": 15, "dir": "out", "active": "high", "note": "TPS22917 load switch enabling amplifier 5V rail; 100k pulldown"},
+    "USB_DN":     {"gpio": 19, "dir": "io"},
+    "USB_DP":     {"gpio": 20, "dir": "io"},
+    "BOOT":       {"gpio": 0,  "dir": "in",  "note": "strap; BOOT button + 10k pull-up; not used by firmware"},
+    "U0TXD":      {"gpio": 43, "dir": "out", "note": "test pad only"},
+    "U0RXD":      {"gpio": 44, "dir": "in",  "note": "test pad only"}
+  }
+}

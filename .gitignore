@@ -1,0 +1,15 @@
+result
+result-*
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig.old
+tests/build/
+build/
+*.kicad_prl
+*-backups/
+fp-info-cache
+\#auto_saved_files#
+_autosave-*
+*.lck
+__pycache__/
+.direnv/
