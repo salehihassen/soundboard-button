@@ -7,7 +7,7 @@
     "I2S_BCLK":   {"gpio": 4,  "dir": "out"},
     "I2S_LRCLK":  {"gpio": 5,  "dir": "out"},
     "I2S_DOUT":   {"gpio": 6,  "dir": "out"},
-    "AMP_SD":     {"gpio": 7,  "dir": "out", "note": "MAX98357A SD_MODE via 22k; 100k pulldown keeps amp in shutdown during reset. High = left channel (firmware sends mono in both slots)"},
+    "AMP_SD":     {"gpio": 7,  "dir": "out", "note": "MAX98357A SD_MODE via 1k series (left-channel mode ~3.27V; firmware writes mono to both slots); 100k pulldown keeps amp shut down during reset. Must stay low unless AMP_PWR_EN is high (SD_MODE must not exceed amp VDD)"},
     "BUTTON":     {"gpio": 8,  "dir": "in",  "active": "low", "note": "10k external pull-up, offboard button + onboard tact switch in parallel"},
     "LED":        {"gpio": 9,  "dir": "out", "active": "high"},
     "SD_CS":      {"gpio": 10, "dir": "out", "active": "low"},

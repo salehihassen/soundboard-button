@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Autoroute hardware/soundboard.kicad_pcb with Freerouting (Specctra DSN/SES).
+
+Run with `kicad-python scripts/route.py`. Existing tracks are kept as fixed
+(Freerouting treats them as pre-routed). GND and +3V3 reach their inner planes
+through vias that Freerouting places; zones are refilled after import.
+The result must still pass `kicad-cli pcb drc` -- a router "success" is not
+accepted on its own.
+"""
+
+import math
+import os
+import subprocess
+import sys
+
+import pcbnew
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PCB = os.path.join(ROOT, "hardware", "soundboard.kicad_pcb")
+DSN = os.path.join(ROOT, "build", "soundboard.dsn")
+SES = os.path.join(ROOT, "build", "soundboard.ses")
+PASSES = os.environ.get("ROUTE_PASSES", "40")
+
+
+COPPER = (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
+
+
+def add_return_vias(board, radii_mm=(0.9, 1.0, 1.2), clearance_mm=0.25):
+    """Put a GND via beside every signal via so return current can follow the
+    signal when it changes reference plane (kicad-happy EMC RP-001).
+
+    A candidate is kept only if it clears every other-net copper item on all
+    layers, stays out of footprint courtyards and rule areas (antenna keepout),
+    and lies inside the board; DRC re-checks the result afterwards.
+    """
+    gnd = board.FindNet("GND")
+    edge = board.GetBoardEdgesBoundingBox()
+    margin = pcbnew.FromMM(1.0)
+    clr = pcbnew.FromMM(clearance_mm)
+    keepouts = [z for z in board.Zones() if z.GetIsRuleArea()]
+    for fp in board.GetFootprints():
+        keepouts += [z for z in fp.Zones() if z.GetIsRuleArea()]
+    courtyards = []
+    for fp in board.GetFootprints():
+        for layer in (pcbnew.F_CrtYd, pcbnew.B_CrtYd):
+            poly = fp.GetCourtyard(layer)
+            if poly.OutlineCount():
+                courtyards.append(poly)
+    obstacles = []  # (layer, shape, netcode)
+    for t in board.GetTracks():
+        for layer in COPPER:
+            if t.IsOnLayer(layer):
+                obstacles.append((layer, t.GetEffectiveShape(layer), t.GetNetCode()))
+    for pad in board.GetPads():
+        for layer in COPPER:
+            if pad.IsOnLayer(layer):
+                obstacles.append((layer, pad.GetEffectiveShape(layer), pad.GetNetCode()))
+    hole_gap = pcbnew.FromMM(0.85)  # centre spacing; 0.3 mm drills -> 0.55 mm hole-to-hole
+    holes = [v.GetPosition() for v in board.GetTracks() if v.Type() == pcbnew.PCB_VIA_T]
+    holes += [pad.GetPosition() for pad in board.GetPads() if pad.HasHole()]
+    added = 0
+    signal_vias = [v for v in board.GetTracks()
+                   if v.Type() == pcbnew.PCB_VIA_T and v.GetNetname() not in ("GND",)]
+    candidates = [(pcbnew.FromMM(rm), math.radians(30 * k)) for rm in radii_mm for k in range(12)]
+    for sv in signal_vias:
+        c = sv.GetPosition()
+        for r, ang in candidates:
+            p = pcbnew.VECTOR2I(int(c.x + r * math.cos(ang)), int(c.y + r * math.sin(ang)))
+            if not (edge.GetLeft() + margin < p.x < edge.GetRight() - margin and
+                    edge.GetTop() + margin < p.y < edge.GetBottom() - margin):
+                continue
+            if any(z.GetLayerSet().Contains(pcbnew.F_Cu) and z.Outline().Contains(p) for z in keepouts):
+                continue
+            if any(cy.Contains(p) for cy in courtyards):
+                continue
+            via = pcbnew.PCB_VIA(board)
+            via.SetPosition(p)
+            via.SetWidth(pcbnew.FromMM(0.6))
+            via.SetDrill(pcbnew.FromMM(0.3))
+            via.SetNet(gnd)
+            shape = via.GetEffectiveShape(pcbnew.F_Cu)
+            if any(net != gnd.GetNetCode() and obs.Collide(shape, clr)
+                   for _layer, obs, net in obstacles):
+                continue
+            # Hole-to-hole spacing applies to every via and drilled pad, any net.
+            if any((h - p).EuclideanNorm() < hole_gap for h in holes):
+                continue
+            board.Add(via)
+            holes.append(p)
+            for layer in COPPER:
+                obstacles.append((layer, via.GetEffectiveShape(layer), gnd.GetNetCode()))
+            added += 1
+            break
+    return added
+
+
+def main():
+    board = pcbnew.LoadBoard(PCB)
+    if not pcbnew.ExportSpecctraDSN(board, DSN):
+        sys.exit("DSN export failed")
+    if os.path.exists(SES):
+        os.remove(SES)
+    cmd = ["freerouting", "-de", DSN, "-do", SES, "-mp", PASSES, "-mt", "1",
+           "--gui.enabled=false"]
+    print("+", " ".join(cmd), flush=True)
+    log = open(os.path.join(ROOT, "build", "freerouting.log"), "w")
+    subprocess.run(cmd, check=True, stdout=log, stderr=subprocess.STDOUT, timeout=1800)
+    if not os.path.exists(SES):
+        sys.exit("Freerouting produced no session file (see build/freerouting.log)")
+    if not pcbnew.ImportSpecctraSES(board, SES):
+        sys.exit("SES import failed")
+    # KiCad's SES import applies the net class drill to whichever via padstack
+    # Freerouting picked; restore the drill that matches each pad diameter.
+    drill_for = {pcbnew.FromMM(0.6): pcbnew.FromMM(0.3), pcbnew.FromMM(0.8): pcbnew.FromMM(0.4)}
+    for v in board.GetTracks():
+        if v.Type() == pcbnew.PCB_VIA_T:
+            v.SetDrill(drill_for[v.GetWidth(pcbnew.F_Cu)])
+    n_stitch = add_return_vias(board)
+    print(f"added {n_stitch} GND return vias next to signal vias")
+    sys.path.insert(0, os.path.dirname(__file__))
+    from gen_pcb import add_zone
+    add_zone(board, pcbnew.F_Cu, "GND", inset=0.3)
+    add_zone(board, pcbnew.B_Cu, "GND", inset=0.3)
+    filler = pcbnew.ZONE_FILLER(board)
+    filler.Fill(board.Zones())
+    board.Save(PCB)
+    import shutil  # pcbnew rewrites the project file on save; restore the canonical one
+    shutil.copy(os.path.join(ROOT, "build", "soundboard.kicad_pro"),
+                os.path.join(ROOT, "hardware", "soundboard.kicad_pro"))
+    tracks = [t for t in board.GetTracks() if t.Type() == pcbnew.PCB_TRACE_T]
+    vias = [t for t in board.GetTracks() if t.Type() == pcbnew.PCB_VIA_T]
+    print(f"routed: {len(tracks)} track segments, {len(vias)} vias")
+
+
+if __name__ == "__main__":
+    main()

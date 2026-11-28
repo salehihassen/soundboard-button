@@ -1,0 +1,295 @@
+#!/usr/bin/env python3
+"""Build hardware/soundboard.kicad_pcb from the schematic netlist.
+
+Run with `kicad-python` (pcbnew bindings). Steps:
+  1. read build/soundboard.net (exported from the schematic by kicad-cli)
+  2. load stock footprints, assign schematic links, fields and nets
+  3. deterministic placement (PLACEMENT below), board outline, mounting holes
+  4. stackup: F.Cu signal, In1.Cu GND plane, In2.Cu +3V3 plane, B.Cu signal + GND pour
+  5. hand-routed critical nets (scripts/critical_routes.py) are added as fixed tracks
+  6. save; routing of remaining nets is done by scripts/route.sh (Freerouting)
+
+The PCB is a generated artifact; change placement here, never by hand-editing
+the board, or record the deviation in reports/DECISIONS.md.
+"""
+
+import os
+import sys
+
+import pcbnew
+
+sys.path.insert(0, os.path.dirname(__file__))
+import design  # noqa: E402
+from sexpr import find, find_all, parse  # noqa: E402
+
+ROOT = design.ROOT
+FPDIR = os.environ["KICAD10_FOOTPRINT_DIR"]
+NETLIST = os.path.join(ROOT, "build", "soundboard.net")
+OUT = os.path.join(ROOT, "hardware", "soundboard.kicad_pcb")
+
+# Board: 80 x 60 mm, origin at (100, 100) mm.
+X0, Y0, W, H = 100.0, 100.0, 80.0, 60.0
+CORNER_R = 2.0
+
+# ref: (x, y, rotation_deg, side)  side: "F" or "B"
+PLACEMENT = {
+    # MCU: antenna on top edge, Espressif keepout lies outside/above the board
+    "U1": (140.0, 113.3, 0, "F"),
+    "C8": (127.0, 109.0, 90, "F"), "C9": (124.5, 109.0, 90, "F"),
+    "R6": (126.5, 117.0, 0, "F"), "C10": (126.5, 119.0, 0, "F"),
+    "R7": (126.5, 121.0, 0, "F"),
+    "SW2": (123.0, 130.0, 0, "F"), "SW3": (123.0, 135.5, 0, "F"),
+
+    # USB-C on left edge, protection next to it
+    "J1": (104.0, 121.0, 270, "F"),
+    "U5": (113.0, 124.0, 0, "F"),
+    "D1": (111.5, 114.0, 0, "F"),
+    "F1": (117.0, 117.0, 90, "F"),
+    "C19": (111.2, 117.5, 90, "F"),
+    "R1": (111.0, 131.5, 0, "F"), "R2": (111.0, 133.5, 0, "F"),
+    "R3": (115.5, 131.5, 0, "F"), "R4": (115.5, 133.5, 0, "F"),
+
+    # 3.3 V buck, bottom-left
+    # Hot loop: C1 bridges VIN (pin 3) and GND (pin 4) directly under U3.
+    "U3": (108.0, 146.0, 0, "F"),
+    "C1": (108.0, 149.4, 0, "F"), "C2": (104.6, 146.0, 90, "F"),
+    "C3": (108.0, 142.6, 0, "F"),
+    "L1": (113.6, 146.0, 0, "F"),
+    "C4": (118.6, 144.6, 90, "F"), "C5": (121.0, 144.6, 90, "F"),
+
+    # Amp rail switch
+    "U4": (147.0, 137.0, 0, "F"),
+    "C7": (142.5, 137.0, 90, "F"), "C6": (147.0, 133.0, 0, "F"),
+    "R5": (142.5, 141.5, 0, "F"), "R22": (147.0, 141.0, 0, "F"),
+
+    # Amplifier + speaker, bottom-right
+    "U2": (160.0, 145.0, 0, "F"),
+    "C13": (155.0, 140.0, 90, "F"), "C14": (157.5, 140.0, 90, "F"),
+    "C15": (152.0, 145.0, 90, "F"),
+    "R15": (155.5, 149.5, 0, "F"), "R16": (155.5, 151.5, 0, "F"),
+    "R17": (164.5, 137.0, 0, "F"), "R18": (164.5, 139.0, 0, "F"),
+    "FB1": (166.0, 143.5, 90, "F"), "FB2": (169.0, 143.5, 90, "F"),
+    "C16": (172.0, 143.5, 90, "F"), "C17": (175.0, 143.5, 90, "F"),
+    "J3": (166.0, 151.0, 0, "F"),
+
+    # microSD, right edge
+    "J2": (170.5, 117.0, 90, "F"),
+    "U6": (160.5, 128.5, 0, "F"),
+    "R8": (156.0, 128.5, 0, "F"),
+    "R9": (153.0, 132.0, 90, "F"), "R10": (151.0, 132.0, 90, "F"),
+    "R11": (155.0, 132.0, 90, "F"), "R12": (157.0, 135.0, 90, "F"),
+    "R13": (159.0, 135.0, 90, "F"), "R14": (161.0, 135.0, 90, "F"),
+    "C11": (165.0, 131.0, 90, "F"), "C12": (167.5, 131.0, 90, "F"),
+
+    # Button / LED, bottom-middle
+    "J4": (128.0, 151.0, 0, "F"),
+    "D3": (134.5, 150.0, 90, "F"),
+    "R19": (134.5, 145.0, 0, "F"), "R20": (138.0, 141.5, 90, "F"),
+    "C18": (138.0, 145.5, 90, "F"),
+    "SW1": (141.0, 154.5, 0, "F"),
+    "R21": (129.5, 141.0, 0, "F"), "D2": (129.5, 143.5, 0, "F"),
+
+    # Mounting holes
+    "H1": (104.0, 104.0, 0, "F"), "H2": (176.0, 104.0, 0, "F"),
+    "H3": (104.0, 156.0, 0, "F"), "H4": (176.0, 156.0, 0, "F"),
+}
+
+# Test points on the bottom side in a 2.54 mm-pitch row for a pogo fixture.
+for i, (ref, _net) in enumerate(design.TESTPOINTS):
+    PLACEMENT[ref] = (118.0 + 3.0 * i, 140.0 + 5.0 * (i % 2), 0, "B")
+
+
+def mm(v):
+    return pcbnew.FromMM(v)
+
+
+def pt(x, y):
+    return pcbnew.VECTOR2I(mm(x), mm(y))
+
+
+def read_netlist():
+    tree = parse(open(NETLIST).read())[0]
+    comps = {}
+    for c in find_all(find(tree, "components"), "comp"):
+        ref = find(c, "ref")[1]
+        fields = {}
+        fl = find(c, "fields")
+        if fl:
+            for f in find_all(fl, "field"):
+                name = find(f, "name")[1]
+                fields[name] = f[2] if len(f) > 2 and not isinstance(f[2], list) else ""
+        sheetpath = find(c, "sheetpath")
+        comps[ref] = {
+            "value": find(c, "value")[1],
+            "footprint": find(c, "footprint")[1],
+            "tstamp": find(c, "tstamps")[1],
+            "fields": fields,
+            "sheetnames": find(sheetpath, "names")[1],
+            "dnp": any(find(p, "name")[1] == "dnp" for p in find_all(c, "property")),
+            "exclude_bom": any(find(p, "name")[1] == "exclude_from_bom" for p in find_all(c, "property")),
+        }
+    nets = []
+    for n in find_all(find(tree, "nets"), "net"):
+        name = find(n, "name")[1]
+        nodes = [(find(nd, "ref")[1], find(nd, "pin")[1]) for nd in find_all(n, "node")]
+        nets.append((name, nodes))
+    return comps, nets
+
+
+def new_board():
+    """Create an empty 4-layer board file and load it, so project settings apply."""
+    stub = os.path.join(ROOT, "build", "empty.kicad_pcb")
+    with open(stub, "w") as f:
+        f.write('(kicad_pcb (version 20241229) (generator "pcbnew") (generator_version "10.0")\n'
+                ' (general (thickness 1.6) (legacy_teardrops no))\n (paper "A4")\n (layers\n'
+                '  (0 "F.Cu" signal) (4 "In1.Cu" power) (6 "In2.Cu" power) (2 "B.Cu" signal)\n'
+                '  (9 "F.Adhes" user "F.Adhesive") (11 "B.Adhes" user "B.Adhesive")\n'
+                '  (13 "F.Paste" user) (15 "B.Paste" user) (5 "F.SilkS" user "F.Silkscreen")\n'
+                '  (7 "B.SilkS" user "B.Silkscreen") (1 "F.Mask" user) (3 "B.Mask" user)\n'
+                '  (17 "Dwgs.User" user "User.Drawings") (19 "Cmts.User" user "User.Comments")\n'
+                '  (25 "Edge.Cuts" user) (27 "Margin" user) (31 "F.CrtYd" user "F.Courtyard")\n'
+                '  (29 "B.CrtYd" user "B.Courtyard") (35 "F.Fab" user) (33 "B.Fab" user)\n )\n'
+                ' (setup (pad_to_mask_clearance 0))\n (net 0 "")\n)\n')
+    board = pcbnew.LoadBoard(stub)
+    board.SetFileName(OUT)
+    return board
+
+
+def add_outline(board):
+    x1, y1, x2, y2, r = X0, Y0, X0 + W, Y0 + H, CORNER_R
+    segs = [((x1 + r, y1), (x2 - r, y1)), ((x2, y1 + r), (x2, y2 - r)),
+            ((x2 - r, y2), (x1 + r, y2)), ((x1, y2 - r), (x1, y1 + r))]
+    for a, b in segs:
+        s = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_SEGMENT)
+        s.SetStart(pt(*a)); s.SetEnd(pt(*b))
+        s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(mm(0.1))
+        board.Add(s)
+    k = r * (1 - 0.70710678)
+    corners = [((x1, y1 + r), (x1 + k, y1 + k), (x1 + r, y1)),
+               ((x2 - r, y1), (x2 - k, y1 + k), (x2, y1 + r)),
+               ((x2, y2 - r), (x2 - k, y2 - k), (x2 - r, y2)),
+               ((x1 + r, y2), (x1 + k, y2 - k), (x1, y2 - r))]
+    for s0, m0, e0 in corners:
+        a = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_ARC)
+        a.SetArcGeometry(pt(*s0), pt(*m0), pt(*e0))
+        a.SetLayer(pcbnew.Edge_Cuts); a.SetWidth(mm(0.1))
+        board.Add(a)
+
+
+def add_zone(board, layer, netname, priority=0, inset=0.0):
+    z = pcbnew.ZONE(board)
+    z.SetLayer(layer)
+    net = board.FindNet(netname)
+    z.SetNet(net)
+    z.SetAssignedPriority(priority)
+    z.SetLocalClearance(mm(0.25))
+    z.SetMinThickness(mm(0.2))
+    z.SetThermalReliefGap(mm(0.3))
+    z.SetThermalReliefSpokeWidth(mm(0.4))
+    z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+    ol = z.Outline()
+    ol.NewOutline()
+    for x, y in [(X0 + inset, Y0 + inset), (X0 + W - inset, Y0 + inset),
+                 (X0 + W - inset, Y0 + H - inset), (X0 + inset, Y0 + H - inset)]:
+        ol.Append(mm(x), mm(y))
+    board.Add(z)
+    return z
+
+
+def add_text(board, text, x, y, layer, size=1.0):
+    t = pcbnew.PCB_TEXT(board)
+    t.SetText(text)
+    t.SetPosition(pt(x, y))
+    t.SetLayer(layer)
+    t.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size)))
+    t.SetTextThickness(mm(0.15))
+    if layer == pcbnew.B_SilkS:
+        t.SetMirrored(True)
+    board.Add(t)
+
+
+def main():
+    comps, nets = read_netlist()
+    board = new_board()
+    board.SetCopperLayerCount(4)
+    ds = board.GetDesignSettings()
+    ds.SetBoardThickness(mm(1.6))
+
+    netinfo = {}
+    for name, _ in nets:
+        ni = pcbnew.NETINFO_ITEM(board, name)
+        board.Add(ni)
+        netinfo[name] = ni
+    pin_net = {}
+    for name, nodes in nets:
+        for ref, pin in nodes:
+            pin_net[(ref, pin)] = name
+
+    missing = set(comps) - set(PLACEMENT)
+    if missing:
+        sys.exit(f"no placement for {sorted(missing)}")
+
+    for ref in sorted(comps):
+        c = comps[ref]
+        lib, name = c["footprint"].split(":")
+        fp = pcbnew.FootprintLoad(os.path.join(FPDIR, lib + ".pretty"), name)
+        if fp is None:
+            sys.exit(f"{ref}: footprint {c['footprint']} not found")
+        fp.SetFPIDAsString(c["footprint"])
+        fp.SetReference(ref)
+        fp.SetValue(c["value"])
+        fp.SetPath(pcbnew.KIID_PATH("/" + c["tstamp"]))
+        fp.SetSheetname(c["sheetnames"])
+        fp.SetSheetfile("soundboard.kicad_sch")
+        for k in ("MPN", "Manufacturer", "LCSC", "Description"):
+            if k in c["fields"]:
+                fp.SetField(k, c["fields"][k])
+                f = fp.GetField(k)
+                f.SetVisible(False)
+                f.SetLayer(pcbnew.F_Fab)
+        fp.SetDNP(c["dnp"])
+        fp.SetExcludedFromBOM(c["exclude_bom"])
+        x, y, r, side = PLACEMENT[ref]
+        board.Add(fp)
+        fp.SetPosition(pt(x, y))
+        fp.SetOrientationDegrees(r)
+        if side == "B":
+            fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
+        for pad in fp.Pads():
+            n = pin_net.get((ref, pad.GetNumber()))
+            if n:
+                pad.SetNet(netinfo[n])
+            if pad.GetNumber() == "SH":
+                # Connector shells: solid zone connection (mechanical + ESD path).
+                pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+        refobj = fp.Reference()
+        refobj.SetTextSize(pcbnew.VECTOR2I(mm(0.8), mm(0.8)))
+        refobj.SetTextThickness(mm(0.12))
+        # Dense passives/test pads: designators go on the fab (assembly) layer
+        # instead of silkscreen, so silk never lands on pads.
+        if ref[:1] in ("R", "C", "H") or ref.startswith(("FB", "TP", "D")) or ref == "U3":
+            refobj.SetLayer(pcbnew.B_Fab if side == "B" else pcbnew.F_Fab)
+
+    add_outline(board)
+
+    # Planes: In1 solid GND; In2 +3V3; pours on outer layers tie to GND.
+    add_zone(board, pcbnew.In1_Cu, "GND", inset=0.3)
+    add_zone(board, pcbnew.In2_Cu, "+3V3", inset=0.3)
+    # Outer-layer GND pours are added by route.py after autorouting, so the
+    # router must give every GND pad its own via to the In1 plane.
+
+    add_text(board, "SOUNDBOARD REV1 2026-11", 118.0, 158.3, pcbnew.F_SilkS, 0.9)
+    add_text(board, "TEST PADS - NOT BENCH VALIDATED", 140.0, 136.0, pcbnew.B_SilkS, 0.8)
+    add_text(board, "SPK: BTL - NO PIN IS GND", 150.0, 157.0, pcbnew.F_SilkS, 0.8)
+
+    board.Save(OUT)
+    # pcbnew rewrites the .kicad_pro of the board it loaded; restore the
+    # canonical project (rules, net classes, ERC waivers) from gen_schematic.
+    import shutil
+    shutil.copy(os.path.join(ROOT, "build", "soundboard.kicad_pro"),
+                os.path.join(ROOT, "hardware", "soundboard.kicad_pro"))
+    print(f"wrote {OUT}: {len(comps)} footprints, {len(nets)} nets")
+
+
+if __name__ == "__main__":
+    main()

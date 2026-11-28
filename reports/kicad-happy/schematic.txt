@@ -1,0 +1,27 @@
+=== Review Summary ===
+
+--- power ---
+  [1] WARNING RS-001: SW_3V3 has no declared source
+      Rec: Add a PWR_FLAG to declare the rail as externally powered (e.g. from a connector) or trace the rail back to a regulator output. If the source lives on another sheet, promote the net name to a global label.
+
+--- signal_integrity ---
+  [2] ERROR VM-001: Net I2S_BCLK: 5.0V / 3.3V domain crossing without level shifter
+      Rec: Add a level shifter between the 5.0V and 3.3V domains on net I2S_BCLK, or verify that the connected ICs have tolerant inputs.
+  [3] ERROR VM-001: Net I2S_DOUT: 5.0V / 3.3V domain crossing without level shifter
+      Rec: Add a level shifter between the 5.0V and 3.3V domains on net I2S_DOUT, or verify that the connected ICs have tolerant inputs.
+  [4] ERROR VM-001: Net I2S_LRCLK: 5.0V / 3.3V domain crossing without level shifter
+      Rec: Add a level shifter between the 5.0V and 3.3V domains on net I2S_LRCLK, or verify that the connected ICs have tolerant inputs.
+
+--- usb_compliance ---
+  [5] WARNING UC-003: CC1 missing 5.1k pull-down at J1
+      Rec: Add a 5.1k pull-down on CC1 (or a PD controller) at J1.
+  [6] WARNING UC-003: CC2 missing 5.1k pull-down at J1
+      Rec: Add a 5.1k pull-down on CC2 (or a PD controller) at J1.
+  [7] WARNING UC-004: VBUS decoupling may be undersized at J1 (0.1uF total)
+      Rec: Increase VBUS bulk capacitance at J1 to >=1uF (USB 2.0).
+
+--- verification ---
+  [8] WARNING DS-002: No datasheets directory found (57/57 parts have MPNs). Sync datasheets before making pin-level claims.
+      Rec: Run datasheet sync via the digikey / mouser / lcsc / element14 skill (which one depends on the user's distributor access and API credentials). A ./datasheets/ directory with PDFs and a manifest.json enables pin-level verification in the next analyzer run.
+
+Total: 8 (3 errors, 5 warnings)

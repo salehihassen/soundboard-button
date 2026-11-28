@@ -1,0 +1,9 @@
+=== Design Analysis [stage: pre_fab] ===
+
+--- esd_protection ---
+  [1] INFO EG-001: Connector J1: 4 unprotected signal pin(s)
+      Detail: External connector J1 (USB-C) has 4 unprotected signal net(s): CC1, __unnamed_0, CC2, __unnamed_1.
+      Fix:    Add TVS or ESD clamp diodes on unprotected external nets.
+      Stages: pre_fab
+
+Total: 1 (0 errors, 0 warnings, 1 info)
