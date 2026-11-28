@@ -3,10 +3,9 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    esp-dev = {
-      url = "github:mirrexagon/nixpkgs-esp-dev";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # ESP-IDF toolchain keeps its own pinned nixpkgs: following ours rebuilds
+    # esptool against python3.14, whose ecdsa is marked insecure.
+    esp-dev.url = "github:mirrexagon/nixpkgs-esp-dev";
   };
 
   outputs = { self, nixpkgs, esp-dev }:
@@ -15,8 +14,25 @@
       pkgs = import nixpkgs { inherit system; };
       esp = esp-dev.packages.${system};
 
-      # Python module ships inside the kicad package (see KICAD_PYTHON).
+      # KiCad 10.0.x (nixpkgs) with full symbol/footprint/3D libraries.
       kicad = pkgs.kicad;
+      kicadLibs = kicad.passthru.libraries;
+
+      # Python interpreter that can `import pcbnew` (KiCad's SWIG bindings).
+      # Must be the same CPython that kicad-base was built against.
+      kicadPython = pkgs.writeShellScriptBin "kicad-python" ''
+        export PYTHONPATH=${kicad.base}/lib/${pkgs.python3.libPrefix}/site-packages''${PYTHONPATH:+:$PYTHONPATH}
+        export KICAD10_FOOTPRINT_DIR=''${KICAD10_FOOTPRINT_DIR:-${kicadLibs.footprints}/share/kicad/footprints}
+        export KICAD10_SYMBOL_DIR=''${KICAD10_SYMBOL_DIR:-${kicadLibs.symbols}/share/kicad/symbols}
+        export KICAD10_3DMODEL_DIR=''${KICAD10_3DMODEL_DIR:-${kicadLibs.packages3d}/share/kicad/3dmodels}
+        exec ${pkgs.python3}/bin/python3 "$@"
+      '';
+
+      edaEnv = ''
+        export KICAD10_FOOTPRINT_DIR=${kicadLibs.footprints}/share/kicad/footprints
+        export KICAD10_SYMBOL_DIR=${kicadLibs.symbols}/share/kicad/symbols
+        export KICAD10_3DMODEL_DIR=${kicadLibs.packages3d}/share/kicad/3dmodels
+      '';
 
       hostTools = with pkgs; [
         cmake
@@ -27,10 +43,12 @@
         ffmpeg       # generates synthetic MP3 test fixtures
         jq
         imagemagick  # renders/inspects board images
-        gerbv        # independent Gerber viewer
+        poppler-utils # pdftotext for datasheet checks
+        zip
+        git
       ];
 
-      edaTools = [ kicad pkgs.freerouting pkgs.jdk21_headless ];
+      edaTools = [ kicad kicadPython pkgs.freerouting ];
     in
     {
       devShells.${system} = {
@@ -39,7 +57,7 @@
           name = "soundboard";
           packages = hostTools ++ edaTools ++ [ esp.esp-idf-esp32s3 ];
           shellHook = ''
-            export KICAD_PYTHON=${kicad}/bin/python3
+            ${edaEnv}
             export SOUNDBOARD_ROOT=$PWD
             export IDF_COMPONENT_MANAGER=1
           '';
@@ -49,6 +67,7 @@
         hardware = pkgs.mkShell {
           name = "soundboard-hw";
           packages = hostTools ++ edaTools;
+          shellHook = edaEnv;
         };
 
         # Host-side firmware unit tests only.

@@ -13,3 +13,5 @@ _autosave-*
 *.lck
 __pycache__/
 .direnv/
+firmware/sdkconfig
+analysis/
