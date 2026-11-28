@@ -1,0 +1,98 @@
+# Ordering plan (Christmas 2026 deadline)
+
+The owner wants the PCB from **JLCPCB, shipped Global Direct**, as a **bare board
+only**. The owner hand-populates the components, so don't order JLC assembly (PCBA).
+Nothing has been ordered. Each order below needs the owner's go-ahead.
+
+## Schedule risk (checked 2026-11-28)
+
+The target is finished gifts before Christmas, 2-3 weeks from now.
+
+| Step | Typical time | Earliest done if started Mon 30 Nov |
+|---|---|---|
+| JLCPCB 4-layer bare PCB build | 4-5 working days (2-layer is quicker; 4-layer is slower) | ~4-7 Dec |
+| Global Direct shipping (to US) | ~6-10 days, varies with peak season | ~11-17 Dec |
+| LCSC parts (separate order, pick DHL/FedEx express) | 3-7 days | ~4-8 Dec |
+| DigiKey/Mouser parts (US) | 1-3 days | ~2-4 Dec |
+| Hand assembly + bring-up (docs/BRINGUP.md) | 2-3 evenings | ~14-20 Dec |
+
+**Flag: the custom PCB fits the deadline only if nothing goes wrong.** Rev 1 has never been built.
+If the first spin has a bug, there's no time to order a second one before Christmas.
+I recommend running the Rev 0 fallback below in parallel. It uses the same
+firmware and ready-made breakout boards that arrive in a few days.
+
+The times above are typical, not quotes. Check JLCPCB's build time and Global Direct
+estimate on the order page. In December, pay for faster build or shipping if it's offered.
+
+## Rev 0 fallback (recommended in parallel)
+
+Same firmware (`firmware/sdkconfig.defaults.rev0`). Wiring is in `firmware/README.md` under "Rev 0 breadboard wiring".
+These are mainstream boards from US stock (Adafruit, DigiKey, Mouser), usually delivered in 2-5 days:
+
+- ESP32-S3-DevKitC-1-N8R8 (Espressif dev board; any S3 DevKitC with PSRAM works)
+- MAX98357A I2S amplifier breakout (e.g. Adafruit product 3006)
+- 3.3 V microSD breakout. **It must be 3.3 V logic, not a 5 V-level-shifted Arduino module**
+- Speaker, button, wires, and a small perfboard to make it permanent
+
+One set per gift costs roughly $25-35, more than the custom PCB. In exchange it doesn't depend on
+an untested board arriving in time. If the Rev 1 PCB works, the Rev 0 parts become dev hardware.
+
+## Component availability (LCSC snapshot 2026-11-28, `reports/stock.csv`)
+
+The parts cost is about $12.70 per board at qty-5 LCSC prices, excluding PCB, speaker, button and SD card.
+
+| Part | Status | Action |
+|---|---|---|
+| **AP63203WU-7** (U3, 3.3 V buck) | **LCSC shows 0 in stock.** Web listings suggest stock elsewhere; DigiKey/Mouser couldn't be checked automatically | **Buy from DigiKey or Mouser.** Check stock at checkout. If it's unavailable everywhere, tell me and I'll swap the buck (needs a re-route; ~1 h of agent time). |
+| SWPA4030S3R9MT (L1, 3.9 µH) | LCSC: only 10 in stock (APSWPA4030S3R9MTF) | Buy enough at LCSC now, or use any shielded 4×4 mm 3.9 µH with Isat ≥ 2.5 A and the same pad layout (e.g. another SWPA4030 source). |
+| PTS810 tact switches (SW1-3) | LCSC 857 in stock | fine |
+| ESP32-S3-WROOM-1-N8R8 | LCSC ~10k | fine |
+| PESD3V3S1UL (D3), 1206L150THYR (F1) | Not listed at LCSC | DigiKey/Mouser (both standard parts) |
+| Everything else | LCSC in stock (thousands) | fine |
+
+Suggested split: **DigiKey or Mouser** for U3, D3, F1 (plus spares). **LCSC** for everything
+else (the lcsc column in `manufacturing/soundboard-bom.csv`). Order 2-3 spares of every
+0603 passive and of U2 and U3 in case one is lost or damaged during hand assembly.
+
+## Off-board parts (order now; fast shipping)
+
+Exact SKUs haven't been chosen. Check that each one fits the board's specs:
+
+- Speaker: 4 Ω, 3 W or more, wired leads (e.g. a 40-77 mm full-range driver). Crimp or solder a **JST-PH 2-pin** lead.
+- Big momentary button: normally-open (an arcade button works). 2-wire lead to **JST-PH 2-pin**.
+- JST-PH 2-pin pigtails (2.0 mm pitch, not JST-XH).
+- microSD cards: 8-32 GB, FAT32. Format them with the SD Association formatter.
+- USB-C power: a 5 V adapter that advertises 1.5 A or 3 A gets a higher volume cap. A PC port gets the default cap.
+- Enclosure: not designed yet. Keep metal and the speaker magnet 15 mm or more from the antenna edge.
+
+## Hand-assembly notes (owner populating)
+
+- Order a **stainless stencil** with the PCB (JLC "SMT stencil", framework optional) and use
+  paste with a hotplate or hot air. Two parts are hard to solder with an iron alone:
+  - **U2 MAX98357A TQFN-16, 3×3 mm, 0.5 mm pitch, exposed pad.** The pad must be soldered (GND and heat). Use paste and reflow.
+  - **J1 USB-C (16 pins, fine pitch) and U1's ground pad.** Reflow, then inspect for bridges.
+- Assembly order: U3, L1, C1-C5 (3V3 rail) → power up and check 3.3 V → U1 → USB enumerate →
+  J2, U6, SD passives → U4, U2, amp passives → connectors. See `docs/BRINGUP.md`.
+- DNP (leave empty): C16, C17, C18, R18.
+
+## JLCPCB settings (bare PCB)
+
+Upload `manufacturing/soundboard-gerbers.zip`.
+
+| Setting | Value |
+|---|---|
+| Layers | 4 |
+| Dimensions | 80 × 60 mm (auto-detected) |
+| Thickness | 1.6 mm |
+| Stackup | JLC04161H-7628 (or the default 4-layer). Impedance control isn't required (USB Full-Speed). |
+| Min via hole | 0.2 mm (thermal vias under U2). Standard pricing covers ≥0.2 mm on 4-layer |
+| Surface finish | **ENIG** recommended for the fine-pitch TQFN/USB-C pads (HASL lead-free also OK) |
+| Copper | outer 1 oz |
+| Via covering | Tented (default) |
+| Remove order number | Specify a location, or pay to remove it, so it doesn't land on the antenna or silk |
+| PCBA | **No** |
+| Stencil | Yes, recommended |
+| Shipping | **Global Direct** |
+| Quantity | 5 (JLC minimum) |
+
+Check JLC's Gerber viewer against `manufacturing/render-top.png` before paying.
