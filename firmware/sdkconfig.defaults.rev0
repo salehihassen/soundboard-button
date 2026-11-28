@@ -1,0 +1,12 @@
+# Rev 0 breadboard overlay (ESP32-S3-DevKitC-1 + MAX98357A breakout + 3.3 V
+# microSD breakout). Apply on top of sdkconfig.defaults, see README.md.
+
+# DevKitC-1 does not expose the USB-C CC lines: GPIO1/2 would float.
+CONFIG_SB_POWER_POLICY_FIXED_DEFAULT=y
+
+# Many microSD breakouts have no detect pin. If yours has one, set the right
+# polarity instead (e.g. Adafruit 4682 DET is high when a card is inserted).
+CONFIG_SB_CARD_DETECT_NONE=y
+
+# Breadboard wiring: be conservative with the SPI clock.
+CONFIG_SB_SD_SPI_FREQ_KHZ=10000

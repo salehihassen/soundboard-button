@@ -1,0 +1,72 @@
+menu "Soundboard"
+
+    choice SB_CARD_DETECT
+        prompt "microSD card-detect switch"
+        default SB_CARD_DETECT_ACTIVE_LOW
+        help
+            Polarity of the socket card-detect switch on SD_DET (GPIO14). The
+            Rev 1 socket polarity is not yet verified against its drawing.
+            With detect disabled the firmware retries mounting periodically
+            while no card is mounted and remounts after a read failure.
+
+        config SB_CARD_DETECT_ACTIVE_LOW
+            bool "Active low (switch to GND when a card is inserted)"
+        config SB_CARD_DETECT_ACTIVE_HIGH
+            bool "Active high"
+        config SB_CARD_DETECT_NONE
+            bool "Not used (poll by mounting)"
+    endchoice
+
+    config SB_CARD_DETECT_INTERNAL_PULL
+        bool "Enable internal pull resistor on SD_DET"
+        depends on !SB_CARD_DETECT_NONE
+        default y
+        help
+            Adds the ESP32-S3 internal pull (towards the inactive level) in
+            addition to the board's external 10k pull-up. Harmless on Rev 1,
+            useful on breadboards without an external pull.
+
+    config SB_CARD_REMOUNT_INTERVAL_MS
+        int "Mount retry interval (ms)"
+        range 500 60000
+        default 3000
+        help
+            When no card is mounted (detect disabled) or a mount failed,
+            retry this often. Each failed retry is bounded by the SD driver
+            timeouts; the button stays responsive meanwhile.
+
+    config SB_SD_SPI_FREQ_KHZ
+        int "SD SPI clock (kHz)"
+        range 400 40000
+        default 20000
+
+    choice SB_POWER_POLICY
+        prompt "Amplifier power policy source"
+        default SB_POWER_POLICY_CC_SENSE
+        help
+            CC sense reads CC1/CC2 (GPIO1/GPIO2) through the ADC to find the
+            USB-C source current advertisement and caps volume accordingly.
+            Use a fixed class on boards without the CC sense network (for
+            example the Rev 0 breadboard, where GPIO1/2 would float).
+
+        config SB_POWER_POLICY_CC_SENSE
+            bool "Measure CC1/CC2"
+        config SB_POWER_POLICY_FIXED_DEFAULT
+            bool "Fixed: default USB current (quietest)"
+        config SB_POWER_POLICY_FIXED_1A5
+            bool "Fixed: 1.5 A"
+        config SB_POWER_POLICY_FIXED_3A0
+            bool "Fixed: 3.0 A"
+    endchoice
+
+    config SB_VOLUME_PERCENT
+        int "Normal volume (% of the power-policy cap)"
+        range 1 100
+        default 100
+
+    config SB_AMP_POWER_DELAY_MS
+        int "Delay after boot before enabling the amplifier rail (ms)"
+        range 0 5000
+        default 250
+
+endmenu
