@@ -11,11 +11,11 @@ Legend: **Implemented**: exists in the repo. **Auto-verified**: checked by a too
 | Arcade button lamp (J5, Q1, GPIO16 PWM; 5 V / 3.3 V select, R27 limit) | ✅ | ✅ in ERC/DRC/parity; fade logic unit-tested | ❌ | BRINGUP 5b. Lamp polarity and current are bulb-specific |
 | SD mount/scan, MP3 decode, I2S, LED, CC sensing, latency | ✅ code | ❌ | ❌ | Needs hardware: docs/BRINGUP.md / firmware/README.md bench procedure |
 | Schematic (native KiCad 10) | ✅ | ✅ ERC 0 violations, 1 documented waiver (`reports/erc.rpt`) | n/a | `manufacturing/soundboard-schematic.pdf` |
-| Datasheet cross-check | ✅ MAX98357A, AP63203, TPS22917, ESP32-S3 module + HW guide | partial | n/a | USBLC6-2, SRV05-4, DM3AT, HRO USB-C use library pinouts: **pending human check** (`hardware/datasheets/MANIFEST.md`) |
+| Datasheet cross-check | ✅ MAX98357A, TPS22917, ESP32-S3 module + HW guide; LDL1117 (Rev C) pinout/caps from ST's summary only, full PDF not fetched | partial | n/a | USBLC6-2, SRV05-4, DM3AT, HRO USB-C use library pinouts: **pending human check** (`hardware/datasheets/MANIFEST.md`) |
 | PCB layout 4-layer, autorouted | ✅ | ✅ DRC 0 violations / 0 unconnected / 0 parity issues, no exclusions (`reports/drc.rpt`) | ❌ | Autorouted: a human layout review is recommended (see DECISIONS) |
 | Independent review (kicad-happy v3.0.2) | ✅ | ✅ run; findings triaged in `reports/DECISIONS.md` | n/a | |
 | Independent review (Gemini Neon, `reports/review-gemini-neon.md`) | ✅ | ✅ 12 findings, all triaged and fixed or accepted in `reports/DECISIONS.md` | n/a | Board re-routed after the fixes. Re-review is optional |
-| BOM with MPN / LCSC / stock | ✅ `hardware/bom.csv`, `manufacturing/soundboard-bom.csv`, `reports/stock.csv` | ✅ LCSC lookup 2026-11-28 | n/a | **AP63203WU-7 is 0 at LCSC**: buy from DigiKey/Mouser (check stock) |
+| BOM with MPN / LCSC / stock | ✅ `hardware/bom.csv`, `manufacturing/soundboard-bom.csv`, `reports/stock.csv` | ✅ LCSC lookup 2026-11-28 | n/a | Rev C: every part at LCSC. AP63203 buck replaced by LDL1117S33R LDO (AP63203 had no stock anywhere) |
 | Gerbers, drills, CPL, PDF, STEP, renders, checksums | ✅ `manufacturing/` | ✅ produced from the DRC-clean board, `SHA256SUMS` | n/a | **Inspect in JLC's Gerber viewer before paying** |
 | Ordering | plan in docs/ORDERING.md | n/a | n/a | **Blocked on owner approval**: nothing ordered |
 | Enclosure / mechanical fit | ❌ | ❌ | ❌ | Button, speaker and enclosure not chosen; the outline is provisional |

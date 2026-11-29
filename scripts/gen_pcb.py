@@ -50,13 +50,12 @@ PLACEMENT = {
     "R1": (111.0, 131.5, 0, "F"), "R2": (111.0, 133.5, 0, "F"),
     "R3": (115.5, 131.5, 0, "F"), "R4": (115.5, 133.5, 0, "F"),
 
-    # 3.3 V buck, bottom-left
-    # Hot loop: C1 bridges VIN (pin 3) and GND (pin 4) directly under U3.
-    "U3": (108.0, 146.0, 0, "F"),
-    "C1": (108.0, 149.4, 0, "F"), "C2": (104.6, 146.0, 90, "F"),
-    "C3": (108.0, 142.6, 0, "F"),
-    "L1": (113.6, 146.0, 0, "F"),
-    "C4": (118.6, 144.6, 90, "F"), "C5": (121.0, 144.6, 90, "F"),
+    # 3.3 V LDO, bottom-left (Rev C). Pins face the left edge, the tab (VOUT) faces right
+    # and is stitched to the In2 +3V3 plane for heat. C4 (C5 DNP) above the tab; C1/C2
+    # ~1 cm from VIN, which is fine for an LDO (only COUT sets loop stability).
+    "U3": (111.5, 146.0, 0, "F"),
+    "C1": (118.8, 149.8, 0, "F"), "C2": (118.8, 152.0, 0, "F"),
+    "C4": (117.0, 143.4, 90, "F"), "C5": (119.4, 143.4, 90, "F"),
 
     # Amp rail switch
     "U4": (147.0, 137.0, 0, "F"),
@@ -227,6 +226,26 @@ def pad_pos(board, ref, num):
     return [p for p in board.FindFootprintByReference(ref).Pads() if p.GetNumber() == num][0].GetPosition()
 
 
+def add_via(board, net, at, width=0.6, drill=0.3):
+    v = pcbnew.PCB_VIA(board)
+    v.SetPosition(at)
+    v.SetWidth(mm(width))
+    v.SetDrill(mm(drill))
+    v.SetNet(board.FindNet(net))
+    v.SetLocked(True)
+    board.Add(v)
+
+
+def add_ldo_heat_vias(board):
+    """LDO tab (pin 2 = +3V3) dissipates up to ~0.45 W: three vias in the tab tie
+    it to the In2 +3V3 plane, which spreads the heat (Rev C)."""
+    fp = board.FindFootprintByReference("U3")
+    tab = max((p for p in fp.Pads() if p.GetNumber() == "2"), key=lambda p: p.GetSize().x)
+    c = tab.GetPosition()
+    for dx in (-1.2, 0.0, 1.2):
+        add_via(board, "+3V3", pcbnew.VECTOR2I(c.x + mm(dx), c.y))
+
+
 def add_fixed_tracks(board):
     """U2 VDD (pins 7/8, 0.5 mm pitch) to its 100 nF C14: 0.25 mm necks out of
     the pads join a 0.6 mm bar that drops straight onto C14 (review F-03)."""
@@ -347,7 +366,7 @@ def main():
     # Outer-layer GND pours are added by route.py after autorouting, so the
     # router must give every GND pad its own via to the In1 plane.
 
-    add_text(board, "SOUNDBOARD REV1 2026-11", 118.0, 158.3, pcbnew.F_SilkS, 0.9)
+    add_text(board, "SOUNDBOARD REV C 2026-11", 118.0, 158.3, pcbnew.F_SilkS, 0.9)
     add_text(board, "TEST PADS - NOT BENCH VALIDATED", 140.0, 136.0, pcbnew.B_SilkS, 0.8)
     add_text(board, "SPK: BTL - NO PIN IS GND", 166.0, 158.6, pcbnew.F_SilkS, 0.8)
     add_text(board, "J5 LAMP", 142.9, 158.6, pcbnew.F_SilkS, 0.8)
@@ -363,6 +382,7 @@ def main():
         x, y, _r, _s = PLACEMENT[ref]
         add_text(board, TP_LABELS.get(net, net), x, y - 1.6 if i % 2 == 0 else y + 1.6, pcbnew.B_SilkS, 0.8)
     add_fixed_tracks(board)
+    add_ldo_heat_vias(board)
 
     board.Save(OUT)
     # pcbnew rewrites the .kicad_pro of the board it loaded; restore the

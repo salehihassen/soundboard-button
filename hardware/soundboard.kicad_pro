@@ -6,7 +6,7 @@
   "erc": {
     "erc_exclusions": [
       [
-        "pin_to_pin|3581400|2209800|03fcac28-044b-556b-847a-13cdbd3d3df6|25bc137c-312d-5313-b474-409775a00eac|/4bfb87b6-c88f-5764-b623-3147e6f1c045|/4bfb87b6-c88f-5764-b623-3147e6f1c045|/4bfb87b6-c88f-5764-b623-3147e6f1c045",
+        "pin_to_pin|3581400|2209800|03fcac28-044b-556b-847a-13cdbd3d3df6|f217bfba-4d83-5fab-94be-cb267e4f780f|/4bfb87b6-c88f-5764-b623-3147e6f1c045|/4bfb87b6-c88f-5764-b623-3147e6f1c045|/4bfb87b6-c88f-5764-b623-3147e6f1c045",
         "MAX98357A exposed pad is 'unspecified' in the stock symbol; datasheet p15 says connect EP to the ground plane for thermal dissipation (not internally connected)."
       ]
     ]
@@ -181,10 +181,6 @@
       {
         "netclass": "Power",
         "pattern": "+3V3"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "/SW_3V3"
       },
       {
         "netclass": "Power",

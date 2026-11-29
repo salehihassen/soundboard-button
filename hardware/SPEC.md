@@ -1,4 +1,4 @@
-# Soundboard Rev 1: hardware specification
+# Soundboard Rev C: hardware specification
 
 Status: **fabrication candidate. Not bench validated.** For the current state of each item, see
 `reports/STATUS.md`. The source requirements are in `docs/HANDOFF.md`.
@@ -7,7 +7,7 @@ Status: **fabrication candidate. Not bench validated.** For the current state of
 
 ```
 USB-C (J1) ─ VBUS ─┬─ TVS D1, 100n C19, ESD U5 (D+/D-)
-                   └─ PTC F1 1.5A ─ +5V ─┬─ AP63203 buck U3 ─ +3V3 ─ ESP32-S3-WROOM-1 U1, microSD J2
+                   └─ PTC F1 1.5A ─ +5V ─┬─ LDL1117 LDO U3 ── +3V3 ─ ESP32-S3-WROOM-1 U1, microSD J2
                                          └─ TPS22917 load switch U4 (GPIO15) ─ +5V_AMP ─ MAX98357A U2 ─ FB1/FB2 ─ J3 speaker
 CC1/CC2 ─ 5.1k Rd (R1/R2) to GND, plus 10k (R3/R4) to ADC GPIO1/GPIO2 for source-current detection
 Button: J4 (offboard) ─ 1k ─ GPIO8, with 10k pull-up. SW1 is an onboard button in parallel. D3 (PESD3V3L1BA, SOD-323) protects the line.
@@ -35,7 +35,7 @@ it, and record that in `reports/DECISIONS.md`.
 | microSD read | 3V3 | 30 mA | 100 mA (+ insertion inrush) | SD spec class. Card dependent |
 | LED | 3V3 | 1.3 mA | 1.3 mA | (3.3-2.0)/1k |
 | Button lamp (5 V bulb, R25) | 5V | 0 idle | ~20 mA typical, 200 mA max (F2 hold) | bulb dependent; measure in BRINGUP 5b |
-| 3V3 total from 5V (85 % buck) | 5V | ~70 mA | ~165 mA | |
+| 3V3 total from 5V (LDO: input current = output current) | 5V | ~90 mA | ~220 mA | U3 dissipates (5.0-3.3) V x I: ~0.15 W typ, ~0.38 W peak |
 | MAX98357A at the firmware volume cap | 5V_AMP | see below | | |
 
 The amplifier's draw depends on the volume cap, which follows the USB-C source class read on CC.
@@ -65,11 +65,11 @@ GPIO7 floats during reset, and R15 (1 kΩ) limits current if the sequence is vio
 |---|---|---|
 | MCU | ESP32-S3-WROOM-1-N8R8 | Native USB (GPIO19/20) and certified module with antenna. N8R8: IO35-37 reserved, -40..65 °C. |
 | Amp | MAX98357AETE+T (I2S variant, TQFN-16 + EP) | No MCLK needed. Left-channel mode via a 1 kΩ series resistor; firmware sends mono to both slots. 6 dB gain (GAIN_SLOT to VDD via R17); R18 is a DNP option for 12 dB. |
-| 3V3 | AP63203WU-7 fixed 3.3 V sync buck, 2 A | Per datasheet Table 2. Low parts count. |
+| 3V3 | LDL1117S33R fixed 3.3 V LDO, 1.2 A, SOT-223 (Rev C) | The Rev 1 AP63203 buck had no stock anywhere (Mouser lead 224 days, Nov 2026). With radios off the 3V3 load is ~220 mA peak, so an LDO costs ~0.2 W extra and removes the inductor, bootstrap cap and switch node. Tab stitched to the In2 +3V3 plane with 3 vias (θJA 56 °C/W, about +21 °C at peak). Output caps kept within ST's 1-22 µF stability plan: C4 10 µF, C5 DNP. If the 3V3 lamp option (R26) is used, a 200 mA lamp adds ~0.34 W in U3; prefer 5 V lamps. Re-evaluate before enabling Wi-Fi (TX peaks ~0.5 A). |
 | Amp rail | TPS22917 load switch | Keeps amp bulk off VBUS at attach. Firmware can hard-off the amp. QOD via R22 100 Ω discharges the rail in about 15 ms. |
 | SD | Hirose DM3AT push-push with detect, SPI mode | 10k pull-ups on CMD/DAT0-3 (DAT1/DAT2 unused but pulled up). 33 Ω on CLK. SRV05-4 ESD array. |
 | USB ESD | USBLC6-2SC6 on D+/D- | CC lines are unprotected (accepted Rev 1 risk, see DECISIONS). |
-| VBUS | SMF5.0A TVS + 1.5 A PTC | SMF5.0A clamps around 9.2 V at Ipp, above the 6 V abs max of U2/U4, so it covers ESD and short transients only. Don't use with non-compliant >5 V supplies. |
+| VBUS | SMF5.0A TVS + 1.5 A PTC (BHFUSE BSMD1206-150-6V, LCSC C883132; Littelfuse 1206L150THWR is the Mouser equivalent) | SMF5.0A clamps around 9.2 V at Ipp, above the 6 V abs max of U2/U4, so it covers ESD and short transients only. Don't use with non-compliant >5 V supplies. |
 
 ## Arcade button lamp
 

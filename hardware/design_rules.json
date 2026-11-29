@@ -61,7 +61,6 @@
       {"netclass": "Power", "pattern": "+5V"},
       {"netclass": "Power", "pattern": "/+5V_AMP"},
       {"netclass": "Power", "pattern": "+3V3"},
-      {"netclass": "Power", "pattern": "/SW_3V3"},
       {"netclass": "Power", "pattern": "/LAMP_*"},
       {"netclass": "Power", "pattern": "/BTN_LED_PWR"},
       {"netclass": "Power", "pattern": "/BTN_LED_K"},

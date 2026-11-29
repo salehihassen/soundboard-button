@@ -113,6 +113,38 @@ def drop_edge_gnd_vias(board, clearance_mm=0.45):  # 0.3 mm rule + outline width
     return removed
 
 
+def trim_fixed_stubs(board):
+    """Fixed (locked) feed tracks end in open space for the router to pick up.
+    If the router joins one partway along instead, cut the unused tail back to
+    the furthest junction so no dangling copper is left."""
+    tracks = [t for t in board.GetTracks() if t.Type() == pcbnew.PCB_TRACE_T]
+    vias = [t for t in board.GetTracks() if t.Type() == pcbnew.PCB_VIA_T]
+    pads = [p for fp in board.GetFootprints() for p in fp.Pads()]
+
+    def touched(t, pt):
+        # Any same-net track through the point counts, including a T into its middle.
+        return (any(o is not t and o.GetNetname() == t.GetNetname() and o.HitTest(pt, 0) for o in tracks)
+                or any(v.GetNetname() == t.GetNetname() and v.GetPosition() == pt for v in vias)
+                or any(p.GetNetname() == t.GetNetname() and p.HitTest(pt) for p in pads))
+
+    trimmed = 0
+    for t in [t for t in tracks if t.IsLocked()]:
+        for end, keep in ((t.GetEnd(), t.GetStart()), (t.GetStart(), t.GetEnd())):
+            if touched(t, end):
+                continue
+            joins = [pt for o in tracks if o is not t and o.GetNetname() == t.GetNetname()
+                     for pt in (o.GetStart(), o.GetEnd()) if pt != keep and t.HitTest(pt, 0)]
+            if not joins:
+                continue
+            new = min(joins, key=lambda pt: (pt - end).EuclideanNorm())
+            if end == t.GetEnd():
+                t.SetEnd(new)
+            else:
+                t.SetStart(new)
+            trimmed += 1
+    return trimmed
+
+
 def main():
     board = pcbnew.LoadBoard(PCB)
     if not pcbnew.ExportSpecctraDSN(board, DSN):
@@ -145,6 +177,7 @@ def main():
     board.Save(PCB)
     board = pcbnew.LoadBoard(PCB)
     print(f"removed {drop_edge_gnd_vias(board)} GND vias inside the edge clearance")
+    print(f"trimmed {trim_fixed_stubs(board)} unused fixed-track tails")
     filler = pcbnew.ZONE_FILLER(board)
     filler.Fill(board.Zones())
     board.Save(PCB)

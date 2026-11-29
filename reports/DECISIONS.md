@@ -35,6 +35,28 @@
 | Connector GND pins (J3/J4/J5) get a solid zone connection | The re-route left J4's GND pin with a single thermal spoke (`starved_thermal`). A solid connection also helps with wire strain. It's harder to solder by hand, so preheat or use a bigger tip. |
 | The board was re-routed | Adding J5 changed the netlist, so the earlier candidate (486 segments) was replaced. The new committed board is the release candidate and needs a fresh human or Gemini Neon review. |
 
+## Rev C: buck replaced by an LDO (2026-11-29, supply)
+
+The AP63203WU-7 had 0 stock at LCSC, and on 2026-11-29 Mouser showed 0 stock with a 224-day lead time
+(the owner found none anywhere). Rev 1 chose it as a familiar low-part-count reference design;
+availability was checked only at the end, and the "buy at DigiKey/Mouser" advice wasn't verified. That was the mistake.
+
+- U3 is now ST **LDL1117S33R** (SOT-223, 1.2 A, 18 V max in), LCSC C435835 (~42k) and Mouser (~729k).
+  The KiCad `AMS1117-3.3` symbol is used because it has the same pinout (1 GND, 2/tab VOUT, 3 VIN).
+- Removed: L1 (the other at-risk part, 10 at LCSC), C3 bootstrap, nets BST_3V3/SW_3V3, the +3V3 PWR_FLAG.
+- Why an LDO is acceptable: radios are compiled out, and the 3V3 peak is ~220 mA (SPEC power budget):
+  (5.0 - 3.3) V x 0.22 A = 0.38 W. The tab has 3 locked vias to the In2 +3V3 plane. Cost: about 0.2 W more
+  heat than the buck at typical load, and no headroom for Wi-Fi TX (revisit before enabling radios).
+  Headroom: worst-case VBUS 4.4 V minus the F1 drop leaves about 0.9 V over 3.3 V, above the LDL1117 dropout at this current.
+- Datasheet (ST DocID030319 Rev 1, via the Octopart mirror; st.com blocks scripted downloads): θJA 56 °C/W (SOT-223),
+  dropout 350 mV typ / 600 mV max at 1.2 A, stability plan characterised for COUT **1-22 µF** with ESR ~0.02-10 Ω (Fig. 20/21).
+  At 0.38 W the junction rises about 21 °C over ambient.
+- Output capacitance kept inside the characterised range: C4 at the LDO is now 10 µF and C5 (22 µF) is DNP.
+  The rail keeps C8 22 µF (Espressif module bulk) and C11 10 µF: ~42 µF nominal, ~25 µF effective at 3.3 V DC bias.
+  Bench check (BRINGUP step 1): scope +3V3 for ringing on SD insertion and at boot.
+- F1: Rev 1's `1206L150THYR` is not a real part number (the Littelfuse part is 1206L150THWR). Rev C uses
+  BHFUSE BSMD1206-150-6V (LCSC C883132, 1.5 A hold / 3 A trip, 6 V, same 1206 footprint).
+
 ## Gemini Neon review triage (reports/review-gemini-neon.md, 2026-11-28)
 
 Each finding was checked against the files and the KiCad libraries before it was fixed.
@@ -78,6 +100,7 @@ Each finding was checked against the files and the KiCad libraries before it was
 | EMC ES-001: U6 far from J2 | Measurement artefact | The analyzer measures to J2's footprint origin. U6 sits beside J2's contact row. |
 | EMC GP-001 (SPK_P/N, BTN_EXT), CK-003 (LRCLK near J3), DC-001/003, SW-001 | Accepted / info | These are low-frequency or ferrite-filtered nets. The buck harmonics are noted for later EMC testing. Nothing here is a certification claim. |
 | Thermal | Skipped by the tool | It has no power data. Manual estimate: U2 dissipates about 0.25 W at 2 W out (TQFN EP with thermal vias); U3 about 0.05 W. |
+| Thermal TS-003/TS-004: U3 LDO 1.09 W, Tj 106 °C, "no thermal vias" (Rev C) | **Heuristic, accepted** | The analyser guesses the LDO load as 100 mA per 10 µF of output capacitance (0.64 A). The SPEC budget with radios off is ~0.22 A (0.38 W, Tj about 61 °C at 40 °C ambient). Even its 0.64 A case stays 19 °C under Tj max. Its via check only looks under exposed pads; the SOT-223 tab has 3 locked vias to the In2 +3V3 plane. |
 
 kicad-happy is a second reviewer, not an electrical authority. A clean run doesn't prove the design is safe.
 
