@@ -17,8 +17,9 @@ KICAD_CONFIG_HOME="$PWD/build/kicad-config"
 export KICAD_CONFIG_HOME
 cfg="$KICAD_CONFIG_HOME/$(kicad-cli version | cut -d. -f1,2)"
 mkdir -p "$cfg"
-cp "$(dirname "$KICAD10_SYMBOL_DIR")/template/sym-lib-table" "$cfg/"
-cp "$(dirname "$KICAD10_FOOTPRINT_DIR")/template/fp-lib-table" "$cfg/"
+# install -m 644: the Nix store copies are read-only, so a plain cp fails on a rerun.
+install -m 644 "$(dirname "$KICAD10_SYMBOL_DIR")/template/sym-lib-table" "$cfg/sym-lib-table"
+install -m 644 "$(dirname "$KICAD10_FOOTPRINT_DIR")/template/fp-lib-table" "$cfg/fp-lib-table"
 
 echo "== ERC"
 kicad-cli sch erc --exit-code-violations -o reports/erc.rpt "$SCH"

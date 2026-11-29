@@ -246,6 +246,26 @@ def add_ldo_heat_vias(board):
         add_via(board, "+3V3", pcbnew.VECTOR2I(c.x + mm(dx), c.y))
 
 
+MIN_DRILL_MM = 0.3       # JLC's base-price via option; 0.2 mm holes cost extra
+MIN_ANNULAR_MM = 0.13    # design_rules.json min_via_annular_width
+
+
+def widen_small_holes(board):
+    """Library thermal-via pads (U1 module GND pad, U2 TQFN exposed pad) use
+    0.2 mm drills. Open them to 0.3 mm, growing the pad only as far as the
+    annular-ring minimum needs. Positions are unchanged."""
+    changed = 0
+    for fp in board.GetFootprints():
+        for p in fp.Pads():
+            if p.GetAttribute() != pcbnew.PAD_ATTRIB_PTH or p.GetDrillSize().x >= mm(MIN_DRILL_MM):
+                continue
+            p.SetDrillSize(pcbnew.VECTOR2I(mm(MIN_DRILL_MM), mm(MIN_DRILL_MM)))
+            d = max(p.GetSize(pcbnew.F_Cu).x, mm(MIN_DRILL_MM + 2 * MIN_ANNULAR_MM))
+            p.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(d, d))
+            changed += 1
+    return changed
+
+
 def add_fixed_tracks(board):
     """U2 VDD (pins 7/8, 0.5 mm pitch) to its 100 nF C14: 0.25 mm necks out of
     the pads join a 0.6 mm bar that drops straight onto C14 (review F-03)."""
@@ -383,6 +403,7 @@ def main():
         add_text(board, TP_LABELS.get(net, net), x, y - 1.6 if i % 2 == 0 else y + 1.6, pcbnew.B_SilkS, 0.8)
     add_fixed_tracks(board)
     add_ldo_heat_vias(board)
+    print(f"widened {widen_small_holes(board)} thermal-via pads to {MIN_DRILL_MM} mm drill")
 
     board.Save(OUT)
     # pcbnew rewrites the .kicad_pro of the board it loaded; restore the

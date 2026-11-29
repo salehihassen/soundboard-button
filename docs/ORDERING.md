@@ -73,7 +73,7 @@ Exact SKUs haven't been chosen. Check that each one fits the board's specs:
 - Order a **stainless stencil** with the PCB (JLC "SMT stencil", framework optional) and use
   paste with a hotplate or hot air. Two parts are hard to solder with an iron alone:
   - **U2 MAX98357A TQFN-16, 3×3 mm, 0.5 mm pitch, exposed pad.** The pad must be soldered (GND and heat). Use paste and reflow.
-    The four 0.2 mm thermal vias under the pad are open on top, so a little paste wicks into them. Inspect the joint after reflow.
+    The four 0.3 mm thermal vias under the pad are open on top, so a little paste wicks into them. Inspect the joint after reflow.
   - **J1 USB-C:** its rear shield stakes are shorter than the 1.6 mm board is thick. After reflowing the 16 SMD pins, flood all four
     shield slots with solder from both sides so the connector can't lift when you unplug the cable.
   - **J1 USB-C (16 pins, fine pitch) and U1's ground pad.** Reflow, then inspect for bridges.
@@ -91,7 +91,7 @@ Upload `manufacturing/soundboard-gerbers.zip` (written by `scripts/export.sh`; n
 | Dimensions | 80 × 60 mm (auto-detected) |
 | Thickness | 1.6 mm |
 | Stackup | JLC04161H-7628 (or the default 4-layer). Impedance control isn't required (USB Full-Speed). |
-| Min via hole | 0.2 mm (thermal vias under U2). Standard pricing covers ≥0.2 mm on 4-layer |
+| Min via hole size | **0.3mm/(0.4/0.45mm)** (the default; the board's smallest hole is 0.3 mm) |
 | Surface finish | **ENIG** recommended for the fine-pitch TQFN/USB-C pads (HASL lead-free also OK) |
 | Copper | outer 1 oz |
 | Via covering | Tented (default) |
