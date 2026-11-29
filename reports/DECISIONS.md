@@ -89,6 +89,28 @@ via-in-pad fix. Its Danger items, and what changed:
 | Negative soldermask expansion 0.04 mm (50) | Harmless | No pad has a negative mask margin. KiCad exports 1:1 openings and JLC applies its own expansion. |
 | PTH without pad (12) | False positive | NPTH mounting holes and J1's locating pegs are unplated on purpose. |
 
+## JLCDFM round 2 and the hobby/strict profile (2026-11-29)
+
+The second JLCDFM run (owner, on the pushed `28e25d0` Gerbers) still showed Dangers. My checks had passed because
+I (a) treated library silkscreen as warning-only, (b) skipped same-footprint pads in the spacing check, and (c) never
+compared against JLCDFM's own report. Raising silk to 0.15 mm had also moved silk *closer* to pads. Fixes:
+
+| JLCDFM Danger | Cause | Fix (generator) |
+|---|---|---|
+| Pad spacing 0.02 mm (4) | U2 thermal vias widened to 0.3/0.56 mm poked 0.03 mm out of the 1.23 mm EP | `fit_u2_thermal_vias`: two 0.3/0.6 mm vias on the diagonal, fully inside the EP |
+| THT to SMD 1.58 mm (2) | J5 pins 1.58 mm from D4 | D4 moved to (150.0, 146.5), 3.08 mm away |
+| Slot width 0.6 mm (4) | JLCDFM wants plated slots >= 0.65 mm and length >= 2x width | `fit_usb_c_slots`: J1 shell slots 0.65 mm, >= 1.3 mm long, 0.225 mm ring |
+| Silkscreen to pad / hole (50 / 35) | Library silk within 0.15 mm of pads, vias under silk | `clean_silkscreen` (post-route): trims lines, drops shapes, moves conflicting refs to Fab |
+| Silk line width 0.15 (59 warnings) | JLCDFM warns *at* 0.15 | All silk at 0.16 mm |
+| Mask exposing trace 0.03 mm (1) | A pad's own exit track bends 0.04 mm past its corner (same, connected net) | Harmless; reported as a warning |
+
+`check_dfm.py` now reproduces every JLCDFM Danger category (it flags the `28e25d0` board the way JLCDFM did).
+**Profiles:** by default ("hobby"), cosmetic rules are warnings: silk-pad, silk-hole, silk-width, slot,
+tht-smd, mask-trace. JLC trims silk, can make 0.6 mm slots (0.35 mm capability), and THT-to-SMD spacing
+matters only for machine through-hole soldering. Real defects stay errors: vias in pads, pad spacing, pad slivers,
+power paths, and ERC/DRC/parity. `--strict` / `DFM_PROFILE=strict` makes every Danger fail (use before a
+production or JLC-assembly order). The generator keeps the board clean under both profiles.
+
 ## Router settings and power-path widths (2026-11-29)
 
 Building the DFM checks turned up a defect in the board pushed as `6c37454`. DRC passed it, but the fuse fed U3 and U4

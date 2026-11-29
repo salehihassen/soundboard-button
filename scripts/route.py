@@ -187,6 +187,21 @@ def split_at_t_junctions(board):
     return split
 
 
+def drop_duplicate_tracks(board):
+    """Remove exact duplicate segments (same ends, layer, net, width); splitting
+    tees can leave the router's own copy of a segment behind."""
+    seen, removed = set(), 0
+    for t in [t for t in board.GetTracks() if t.Type() == pcbnew.PCB_TRACE_T]:
+        a, b = sorted([(t.GetStart().x, t.GetStart().y), (t.GetEnd().x, t.GetEnd().y)])
+        k = (a, b, t.GetLayer(), t.GetNetCode(), t.GetWidth())
+        if k in seen:
+            board.Remove(t)
+            removed += 1
+        else:
+            seen.add(k)
+    return removed
+
+
 def drop_dangling_tracks(board):
     """Remove router-made track stubs with a free end (pure leftovers; they carry no
     current). Locked (fixed) tracks are left to trim_fixed_stubs."""
@@ -260,7 +275,10 @@ def main():
     print(f"removed {drop_edge_gnd_vias(board)} GND vias inside the edge clearance")
     print(f"trimmed {trim_fixed_stubs(board)} unused fixed-track tails")
     print(f"split {split_at_t_junctions(board)} tracks at tee junctions")
+    print(f"removed {drop_duplicate_tracks(board)} duplicate track segments")
     print(f"removed {drop_dangling_tracks(board)} dangling router stubs")
+    from gen_pcb import clean_silkscreen
+    print("silkscreen clean-up: trimmed %d lines, dropped %d shapes, moved %d refs to Fab" % clean_silkscreen(board))
     filler = pcbnew.ZONE_FILLER(board)
     filler.Fill(board.Zones())
     board.Save(PCB)

@@ -94,7 +94,7 @@ PLACEMENT = {
     "J5": (148.0, 151.0, 0, "F"),
     "R23": (142.6, 143.8, 0, "F"), "R24": (142.6, 145.4, 0, "F"),
     "Q1": (146.8, 144.4, 0, "F"),
-    "D4": (147.0, 148.0, 0, "F"),
+    "D4": (150.0, 146.5, 0, "F"),  # >= 3 mm from J5's through-hole pins (JLCDFM THT-to-SMD)
     # Supply-select links 3 mm apart and labelled, so a bridge can't short +5V to +3V3 (F-05).
     "R25": (141.9, 147.6, 0, "F"), "R26": (141.9, 150.6, 0, "F"),
     "F2": (144.4, 152.2, 90, "F"), "R27": (144.4, 155.8, 90, "F"),
@@ -252,6 +252,41 @@ MIN_DRILL_MM = 0.3       # JLC's base-price via option; 0.2 mm holes cost extra
 MIN_ANNULAR_MM = 0.13    # design_rules.json min_via_annular_width
 
 
+def fit_u2_thermal_vias(board):
+    """U2's library footprint has four 0.2 mm thermal vias at +/-0.365 mm in a
+    1.23 mm exposed pad. At 0.3 mm drill their rings stick out of the pad and leave
+    copper slivers (JLCDFM "pad spacing" Danger). Keep two, on the diagonal, as
+    0.3/0.6 mm vias fully inside the pad, with 0.25 mm between their rings."""
+    fp = board.FindFootprintByReference("U2")
+    c = fp.GetPosition()
+    vias = [p for p in fp.Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH and p.GetNumber() == "17"]
+    assert len(vias) == 4, "U2 footprint changed: revisit fit_u2_thermal_vias"
+    keep = sorted(vias, key=lambda p: (p.GetPosition().x - c.x) * (p.GetPosition().y - c.y))[:2]
+    for p in vias:
+        if p not in keep:
+            fp.Remove(p)
+    for p, (dx, dy) in zip(keep, ((0.3, -0.3), (-0.3, 0.3))):
+        p.SetPosition(pcbnew.VECTOR2I(c.x + mm(dx), c.y + mm(dy)))
+        p.SetDrillSize(pcbnew.VECTOR2I(mm(0.3), mm(0.3)))
+        p.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(mm(0.6), mm(0.6)))
+
+
+def fit_usb_c_slots(board, ref="J1", width_mm=0.65, ring_mm=0.225):
+    """JLCDFM flags plated slots under 0.65 mm wide, or shorter than twice their
+    width (JLC's capability page says 0.35 mm, but its DFM tool is stricter).
+    Widen J1's shell slots and grow the pads to keep a >= 0.2 mm copper ring."""
+    fp = board.FindFootprintByReference(ref)
+    for p in fp.Pads():
+        if p.GetDrillShape() != pcbnew.PAD_DRILL_SHAPE_OBLONG:
+            continue
+        dw, dl = p.GetDrillSize().x, p.GetDrillSize().y
+        w = max(dw, mm(width_mm))
+        ln = max(dl, 2 * w)
+        p.SetDrillSize(pcbnew.VECTOR2I(w, ln))
+        sz = p.GetSize(pcbnew.F_Cu)
+        p.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(max(sz.x, w + 2 * mm(ring_mm)), max(sz.y, ln + 2 * mm(ring_mm))))
+
+
 def widen_small_holes(board):
     """Library thermal-via pads (U1 module GND pad, U2 TQFN exposed pad) use
     0.2 mm drills. Open them to 0.3 mm, growing the pad only as far as the
@@ -310,7 +345,8 @@ def add_fixed_tracks(board):
         add_track(board, "GND", p, end, 0.25)
 
 
-SILK_MIN_WIDTH_MM = 0.15  # JLCPCB's minimum silkscreen line; KiCad's libraries use 0.12
+SILK_MIN_WIDTH_MM = 0.16  # JLCPCB minimum is 0.15 and JLCDFM warns *at* 0.15; KiCad libraries use 0.12
+SILK_PAD_CLEARANCE_MM = 0.17  # JLCPCB pad/hole to silkscreen is 0.15; a little margin
 
 
 def add_text(board, text, x, y, layer, size=1.0, hjust=None, vjust=None):
@@ -321,7 +357,7 @@ def add_text(board, text, x, y, layer, size=1.0, hjust=None, vjust=None):
     t.SetPosition(pt(x, y))
     t.SetLayer(layer)
     t.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size)))
-    t.SetTextThickness(mm(0.15))
+    t.SetTextThickness(mm(SILK_MIN_WIDTH_MM))
     if layer == pcbnew.B_SilkS:
         t.SetMirrored(True)
     if hjust is not None:
@@ -346,6 +382,76 @@ def add_text(board, text, x, y, layer, size=1.0, hjust=None, vjust=None):
                    (bb.GetRight() + m, bb.GetBottom() + m), (bb.GetLeft() - m, bb.GetBottom() + m)):
         o.Append(int(cx), int(cy))
     board.Add(z)
+
+
+def clean_silkscreen(board, clearance_mm=SILK_PAD_CLEARANCE_MM, step_mm=0.05):
+    """Keep footprint silkscreen >= clearance from pad copper and drilled holes
+    (JLCPCB: 0.15 mm). Line segments are trimmed where they come too close; other
+    shapes (circles, arcs, polygons) that come too close are dropped; reference
+    text that does is moved to the Fab layer. Run after routing, when the vias exist.
+    Returns (trimmed, dropped, refs moved)."""
+    clr = mm(clearance_mm)
+    pads = list(board.GetPads())
+    holes = [(v.GetPosition(), v.GetDrillValue() // 2) for v in board.GetTracks() if v.Type() == pcbnew.PCB_VIA_T]
+    holes += [(p.GetPosition(), max(p.GetDrillSize().x, p.GetDrillSize().y) // 2) for p in pads if p.HasHole()]
+    silk = (pcbnew.F_SilkS, pcbnew.B_SilkS)
+
+    def cu(layer):
+        return pcbnew.F_Cu if layer == pcbnew.F_SilkS else pcbnew.B_Cu
+
+    def clear(pt, layer, half_w):
+        return (not any(p.IsOnLayer(cu(layer)) and p.GetEffectiveShape(cu(layer)).Collide(pt, clr + half_w) for p in pads)
+                and not any((pt - c).EuclideanNorm() < r + clr + half_w for c, r in holes))
+
+    def shape_clear(it):
+        sh = it.GetEffectiveShape(it.GetLayer())
+        L = cu(it.GetLayer())
+        return (not any(p.IsOnLayer(L) and sh.Collide(p.GetEffectiveShape(L), clr) for p in pads)
+                and not any(sh.Collide(c, r + clr) for c, r in holes))
+
+    trimmed = dropped = moved = 0
+    for fp in board.GetFootprints():
+        for g in list(fp.GraphicalItems()):
+            if g.GetLayer() not in silk:
+                continue
+            if isinstance(g, pcbnew.PCB_TEXT):
+                if not shape_clear(g):
+                    g.SetLayer(pcbnew.F_Fab if g.GetLayer() == pcbnew.F_SilkS else pcbnew.B_Fab)
+                    moved += 1
+                continue
+            if shape_clear(g):
+                continue
+            if g.GetShape() != pcbnew.SHAPE_T_SEGMENT:
+                fp.Remove(g)
+                dropped += 1
+                continue
+            a, b2 = g.GetStart(), g.GetEnd()
+            n = max(1, int((b2 - a).EuclideanNorm() / mm(step_mm)))
+            pts = [pcbnew.VECTOR2I(a.x + (b2.x - a.x) * k // n, a.y + (b2.y - a.y) * k // n) for k in range(n + 1)]
+            ok = [clear(pt, g.GetLayer(), g.GetWidth() // 2) for pt in pts]
+            runs, start = [], None
+            for k, good in enumerate(ok + [False]):
+                if good and start is None:
+                    start = k
+                elif not good and start is not None:
+                    if k - 1 > start and (pts[k - 1] - pts[start]).EuclideanNorm() >= mm(0.3):
+                        runs.append((pts[start], pts[k - 1]))
+                    start = None
+            for s0, s1 in runs:
+                seg = pcbnew.PCB_SHAPE(fp)
+                seg.SetShape(pcbnew.SHAPE_T_SEGMENT)
+                seg.SetLayer(g.GetLayer())
+                seg.SetWidth(g.GetWidth())
+                seg.SetStart(s0)
+                seg.SetEnd(s1)
+                fp.Add(seg)
+            fp.Remove(g)
+            trimmed += 1
+        for t in (fp.Reference(), fp.Value()):
+            if t.IsVisible() and t.GetLayer() in silk and not shape_clear(t):
+                t.SetLayer(pcbnew.F_Fab if t.GetLayer() == pcbnew.F_SilkS else pcbnew.B_Fab)
+                moved += 1
+    return trimmed, dropped, moved
 
 
 def widen_thin_silk(board):
@@ -467,6 +573,8 @@ def main():
         add_text(board, TP_LABELS.get(net, net), x, y + 1.45, pcbnew.F_SilkS, 0.8)
     add_fixed_tracks(board)
     add_ldo_heat_vias(board)
+    fit_u2_thermal_vias(board)
+    fit_usb_c_slots(board)
     print(f"widened {widen_small_holes(board)} thermal-via pads to {MIN_DRILL_MM} mm drill")
     print(f"widened {widen_thin_silk(board)} silkscreen strokes to {SILK_MIN_WIDTH_MM} mm")
 
