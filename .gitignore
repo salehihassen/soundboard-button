@@ -16,3 +16,4 @@ __pycache__/
 firmware/sdkconfig
 analysis/
 hardware/.history/
+manufacturing/*.zip
