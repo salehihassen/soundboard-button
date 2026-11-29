@@ -24,7 +24,11 @@ SYMDIR = os.environ.get("KICAD10_SYMBOL_DIR")
 if not SYMDIR:
     sys.exit("KICAD10_SYMBOL_DIR not set (run inside `nix develop .#hardware`)")
 
-OUT = os.path.join(design.ROOT, "hardware", "soundboard.kicad_sch")
+HAND_SCH = os.path.join(design.ROOT, "hardware", "soundboard.kicad_sch")
+# With a hand-maintained schematic, the generated one is only a reference for
+# scripts/check_sch_equiv.py and must never overwrite the hand layout.
+OUT = (os.path.join(design.ROOT, "build", "generated", "soundboard.kicad_sch")
+       if design.SCHEMATIC_HAND_MAINTAINED else HAND_SCH)
 PROJECT = "soundboard"
 STUB = 2.54
 
@@ -283,11 +287,12 @@ def main():
 
     sch = ["kicad_sch", ["version", 20250114], ["generator", Q("eeschema")], ["generator_version", Q("10.0")],
            ["uuid", ROOT_UUID], ["paper", Q("A2")],
-           ["title_block", ["title", Q("Soundboard Button Rev 1")], ["date", Q("2026-11-28")],
-            ["rev", Q("1.0-rc")], ["comment", 1, Q("ESP32-S3 + MAX98357A + microSD, USB-C powered")],
+           ["title_block", ["title", Q("Soundboard Button Rev C")], ["date", Q("2026-11-29")],
+            ["rev", Q("C")], ["comment", 1, Q("ESP32-S3 + MAX98357A + microSD, USB-C powered")],
             ["comment", 2, Q("NOT bench validated - see reports/STATUS.md")]],
            ["lib_symbols"] + [lib_symbols[k] for k in sorted(lib_symbols)]] + items + \
           [["sheet_instances", ["path", Q("/"), ["page", Q("1")]]], ["embedded_fonts", "no"]]
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
         f.write(dumps(sch) + "\n")
     write_project(pin_power_port, pin_pos)
@@ -313,6 +318,11 @@ def write_project(pin_power_port, pin_pos):
         "schematic": {"legacy_lib_dir": "", "legacy_lib_list": []},
         "text_variables": {},
     }
+    hand_pro = os.path.join(design.ROOT, "hardware", "soundboard.kicad_pro")
+    if design.SCHEMATIC_HAND_MAINTAINED and os.path.exists(hand_pro):
+        # ERC waivers are keyed by schematic position, so keep the ones KiCad
+        # maintains for the hand layout instead of the generated coordinates.
+        pro["erc"] = json.load(open(hand_pro)).get("erc", pro["erc"])
     for dest in ("hardware", "build"):
         os.makedirs(os.path.join(design.ROOT, dest), exist_ok=True)
         with open(os.path.join(design.ROOT, dest, "soundboard.kicad_pro"), "w") as f:

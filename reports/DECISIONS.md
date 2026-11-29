@@ -57,6 +57,18 @@ availability was checked only at the end, and the "buy at DigiKey/Mouser" advice
 - F1: Rev 1's `1206L150THYR` is not a real part number (the Littelfuse part is 1206L150THWR). Rev C uses
   BHFUSE BSMD1206-150-6V (LCSC C883132, 1.5 A hold / 3 A trip, 6 V, same 1206 footprint).
 
+## Hand-maintained schematic (2026-11-29, owner)
+
+The owner rearranged the schematic in KiCad for readability (Button / LED area). The netlist comparison against
+the committed version found one electrical difference: SW1's pins were swapped (pin 1 GND, pin 2 BUTTON).
+A push button is symmetric, so the drawing was kept:
+
+- `design.py` SW1 now matches the drawing. In the PCB, SW1's footprint is rotated 180°, which puts pin 2's pads
+  exactly where pin 1's were. All tracks and vias are unchanged (checked in pcbnew), and the copper, mask, paste
+  and drill Gerbers carry the same geometry, apart from the order of SW1's four pads. Only SW1's silk label moved.
+- The generator no longer overwrites the hand schematic (see SPEC "Design sources"). ERC waivers are taken from
+  the KiCad-maintained project file, because they are keyed by schematic position.
+
 ## Gemini Neon review triage (reports/review-gemini-neon.md, 2026-11-28)
 
 Each finding was checked against the files and the KiCad libraries before it was fixed.

@@ -21,11 +21,17 @@ generator reads it, and so does the firmware, through the generated `firmware/ma
 
 ## Design sources
 
-The schematic is generated from `scripts/design.py`; the authoritative design data lives there. The PCB is built
-from the schematic netlist, so schematic/PCB parity is checked on every DRC. Don't hand-edit
-`hardware/*.kicad_sch` or `*.kicad_pcb`. Change the generator and run `scripts/all.sh`.
-If you do edit by hand in KiCad (for example to clean up a route), commit the board, stop regenerating
-it, and record that in `reports/DECISIONS.md`.
+`scripts/design.py` is the authoritative connectivity: every part, MPN and pin-to-net connection.
+Since 2026-11-29 the schematic drawing (`hardware/soundboard.kicad_sch`) is **laid out by hand in KiCad**
+(`design.SCHEMATIC_HAND_MAINTAINED`). The generator writes its own copy to `build/generated/`, and
+`scripts/build_hardware.sh` stops unless the hand schematic is electrically identical to it
+(`scripts/check_sch_equiv.py`: same parts, fields and pin-to-net nodes; positions are ignored).
+The PCB is built from the hand schematic's netlist, and every DRC checks schematic/PCB parity.
+
+- To tidy the drawing: move things freely in KiCad. If `check_sch_equiv` or DRC parity complains, a pin changed.
+- To change connectivity: edit `scripts/design.py` **and** draw the same change in KiCad, then run `scripts/all.sh`.
+- Quick check without rebuilding: `kicad-cli pcb drc --schematic-parity hardware/soundboard.kicad_pcb`
+  must report 0 schematic parity issues.
 
 ## Power budget (estimates, not measurements)
 

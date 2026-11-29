@@ -87,7 +87,7 @@ PLACEMENT = {
     "D3": (134.5, 150.0, 90, "F"),
     "R19": (134.5, 145.0, 0, "F"), "R20": (138.0, 141.5, 90, "F"),
     "C18": (138.0, 145.5, 90, "F"),
-    "SW1": (139.5, 154.5, 0, "F"),
+    "SW1": (139.5, 154.5, 180, "F"),  # 180 deg: pin 2 pads on the BUTTON copper (see design.py)
     "R21": (129.5, 141.0, 0, "F"), "D2": (129.5, 143.5, 0, "F"),
 
     # Arcade button lamp, between SW1 and the amplifier; J5 beside J4/SW1 on the bottom edge

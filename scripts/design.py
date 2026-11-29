@@ -256,8 +256,10 @@ PARTS = [
       desc="Button pull-up"),
     C("C18", "100nF", "BUTTON", "GND", (264.16, 226.06, 0), mpn="CL10B104KB8NNNC", lcsc="C1591",
       dnp=True, desc="DNP: optional hardware debounce for long button leads"),
+    # Pins as drawn in the hand-maintained schematic (pin 1 GND). The PCB footprint is
+    # rotated 180 deg so pin 2's pads sit where pin 1's were: same copper either way.
     Part("SW1", "Switch:SW_Push", "PLAY", "Button_Switch_SMD:SW_SPST_PTS810",
-         {"1": "BUTTON", "2": "GND"}, (254.0, 241.3, 0), mpn="PTS810 SJM 250 SMTR LFS",
+         {"1": "GND", "2": "BUTTON"}, (254.0, 241.3, 0), mpn="PTS810 SJM 250 SMTR LFS",
          manufacturer="C&K", lcsc="C116501", description="On-board play button (parallel to J4)"),
     R("R21", "1k", "LED", "LED_A", (205.74, 254.0, 90), mpn="0603WAF1001T5E", lcsc="C21190",
       desc="LED current limit (~1.3mA)"),
@@ -316,6 +318,12 @@ for i in range(4):
 
 # Reviewed ERC waivers: (ref, pin, erc code, rationale). Each is matched to the
 # exact pin/power-port pair, so a design change re-raises the violation.
+# hardware/soundboard.kicad_sch is laid out by hand in KiCad (owner, 2026-11-29). The
+# generator then writes its schematic to build/generated/ and the build checks the hand
+# schematic is electrically identical to this file (scripts/check_sch_equiv.py).
+# Connectivity changes still start here, then get drawn by hand to match.
+SCHEMATIC_HAND_MAINTAINED = True
+
 ERC_WAIVERS = [
     ("U2", "17", "pin_to_pin",
      "MAX98357A exposed pad is 'unspecified' in the stock symbol; datasheet p15 says connect EP to "
