@@ -1,0 +1,35 @@
+name: Hardware checks
+
+# ERC, DRC, schematic/PCB parity and hand schematic vs scripts/design.py,
+# using the same pinned KiCad (flake.lock) as local development.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kicad:
+    name: ERC / DRC / parity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
+      - name: Run hardware checks
+        run: nix develop .#ci --command ./scripts/check_hardware.sh
+      - name: Upload ERC/DRC reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: kicad-reports
+          path: |
+            reports/erc.rpt
+            reports/drc.rpt
+          if-no-files-found: ignore

@@ -17,6 +17,8 @@ cmake -S tests -B tests/build -G Ninja && cmake --build tests/build && ctest --t
 cd firmware && idf.py set-target esp32s3 build      # flash: idf.py -p /dev/ttyACM0 flash monitor
 # Hardware (regenerate -> ERC -> PCB -> route -> DRC -> exports -> kicad-happy -> stock check), ~4 min
 ./scripts/all.sh
+# Checks only, no exports (what CI runs on PRs and pushes to main)
+nix develop .#ci -c ./scripts/check_hardware.sh
 # Test SD card contents
 ./scripts/make_test_card.sh /tmp/card
 ```

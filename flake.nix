@@ -70,6 +70,18 @@
           shellHook = edaEnv;
         };
 
+        # CI design checks (ERC, DRC, schematic/PCB parity, schematic vs design.py).
+        # kicad-small is the same KiCad without the multi-GB 3D model library,
+        # which none of these checks need.
+        ci = pkgs.mkShell {
+          name = "soundboard-ci";
+          packages = [ pkgs.kicad-small pkgs.python3 ];
+          shellHook = ''
+            export KICAD10_FOOTPRINT_DIR=${pkgs.kicad-small.passthru.libraries.footprints}/share/kicad/footprints
+            export KICAD10_SYMBOL_DIR=${pkgs.kicad-small.passthru.libraries.symbols}/share/kicad/symbols
+          '';
+        };
+
         # Host-side firmware unit tests only.
         test = pkgs.mkShell {
           name = "soundboard-test";
