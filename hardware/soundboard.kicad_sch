@@ -3,7 +3,7 @@
 	(generator "eeschema")
 	(generator_version "10.0")
 	(uuid "4bfb87b6-c88f-5764-b623-3147e6f1c045")
-	(paper "A3")
+	(paper "A2")
 	(title_block
 		(title "Soundboard Button Rev 1")
 		(date "2026-11-28")
@@ -1978,6 +1978,180 @@
 					(at 0 -3.81 90)
 					(length 2.794)
 					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:D_TVS"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "D_TVS"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Bidirectional transient-voltage-suppression diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "diode TVS thyrector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "D_TVS_0_1"
+				(polyline
+					(pts
+						(xy -2.54 1.27)
+						(xy -2.54 -1.27)
+						(xy 2.54 1.27)
+						(xy 2.54 -1.27)
+						(xy -2.54 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.508 1.27)
+						(xy 0 1.27)
+						(xy 0 -1.27)
+						(xy -0.508 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 0)
+						(xy -1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "D_TVS_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "A1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -8254,7 +8428,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Littelfuse"
+		(property "Manufacturer" "TECH PUBLIC (Littelfuse SMF5.0A equivalent)"
 			(at 50.8 99.06 0)
 			(effects
 				(font
@@ -9928,7 +10102,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Power inductor 3.9uH, 4x4x3mm, Isat>2A"
+		(property "Description" "Power inductor 3.9uH, 4x4x3mm, Isat>2A (LCSC C5363796 is the APV APSWPA4030S3R9MTF equivalent, low stock; genuine Sunlord from DigiKey/Mouser)"
 			(at 99.06 154.94 0)
 			(effects
 				(font
@@ -18913,7 +19087,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:D_Zener")
+		(lib_id "Device:D_TVS")
 		(at 226.06 231.14 270)
 		(unit 1)
 		(exclude_from_sim no)
@@ -18929,7 +19103,7 @@
 				)
 			)
 		)
-		(property "Value" "PESD3V3S1UL"
+		(property "Value" "PESD3V3L1BA"
 			(at 226.06 236.22 0)
 			(effects
 				(font
@@ -18955,7 +19129,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Button line ESD"
+		(property "Description" "Button line ESD, bidirectional 3.3 V, SOD-323"
 			(at 226.06 231.14 0)
 			(effects
 				(font
@@ -18964,7 +19138,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "PESD3V3S1UL,315"
+		(property "MPN" "PESD3V3L1BA,115"
 			(at 226.06 231.14 0)
 			(effects
 				(font
@@ -18982,7 +19156,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C54334012"
 			(at 226.06 231.14 0)
 			(effects
 				(font
@@ -20679,7 +20853,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Littelfuse"
+		(property "Manufacturer" "TECH PUBLIC (Littelfuse SMF5.0A equivalent)"
 			(at 337.82 276.86 0)
 			(effects
 				(font

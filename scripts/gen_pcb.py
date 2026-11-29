@@ -6,7 +6,7 @@ Run with `kicad-python` (pcbnew bindings). Steps:
   2. load stock footprints, assign schematic links, fields and nets
   3. deterministic placement (PLACEMENT below), board outline, mounting holes
   4. stackup: F.Cu signal, In1.Cu GND plane, In2.Cu +3V3 plane, B.Cu signal + GND pour
-  5. hand-routed critical nets (scripts/critical_routes.py) are added as fixed tracks
+  5. a few hand-placed fixed tracks (FIXED_TRACKS) that the autorouter keeps
   6. save; routing of remaining nets is done by scripts/route.sh (Freerouting)
 
 The PCB is a generated artifact; change placement here, never by hand-editing
@@ -35,13 +35,14 @@ CORNER_R = 2.0
 PLACEMENT = {
     # MCU: antenna on top edge, Espressif keepout lies outside/above the board
     "U1": (140.0, 113.3, 0, "F"),
-    "C8": (127.0, 109.0, 90, "F"), "C9": (124.5, 109.0, 90, "F"),
+    "C9": (127.0, 109.0, 90, "F"), "C8": (124.5, 109.0, 90, "F"),
     "R6": (126.5, 117.0, 0, "F"), "C10": (126.5, 119.0, 0, "F"),
     "R7": (126.5, 121.0, 0, "F"),
     "SW2": (123.0, 130.0, 0, "F"), "SW3": (123.0, 135.5, 0, "F"),
 
     # USB-C on left edge, protection next to it
-    "J1": (104.0, 121.0, 270, "F"),
+    # Shell front 0.65 mm past the edge so plug overmolds clear the FR-4 (review F-04).
+    "J1": (103.0, 121.0, 270, "F"),
     "U5": (113.0, 124.0, 0, "F"),
     "D1": (111.5, 114.0, 0, "F"),
     "F1": (117.0, 117.0, 90, "F"),
@@ -64,8 +65,9 @@ PLACEMENT = {
 
     # Amplifier + speaker, bottom-right
     "U2": (160.0, 145.0, 0, "F"),
-    "C13": (155.0, 140.0, 90, "F"), "C14": (157.5, 140.0, 90, "F"),
-    "C15": (152.0, 145.0, 90, "F"),
+    # C14 100 nF directly under VDD pins 7/8 (fixed fan-out below), C13 10 uF beside it.
+    "C14": (160.5, 149.3, 270, "F"), "C13": (162.4, 149.6, 270, "F"),
+    "C15": (156.0, 145.6, 90, "F"),  # 47 uF bulk, fixed 0.6 mm feed into the U2 VDD bar
     "R15": (155.5, 149.5, 0, "F"), "R16": (155.5, 151.5, 0, "F"),
     "R17": (164.5, 137.0, 0, "F"), "R18": (164.5, 139.0, 0, "F"),
     "FB1": (166.0, 143.5, 90, "F"), "FB2": (169.0, 143.5, 90, "F"),
@@ -79,7 +81,7 @@ PLACEMENT = {
     "R9": (153.0, 132.0, 90, "F"), "R10": (151.0, 132.0, 90, "F"),
     "R11": (155.0, 132.0, 90, "F"), "R12": (157.0, 135.0, 90, "F"),
     "R13": (159.0, 135.0, 90, "F"), "R14": (161.0, 135.0, 90, "F"),
-    "C11": (165.0, 131.0, 90, "F"), "C12": (167.5, 131.0, 90, "F"),
+    "C12": (159.1, 117.6, 90, "F"), "C11": (156.8, 117.6, 90, "F"),
 
     # Button / LED, bottom-middle
     "J4": (128.0, 151.0, 0, "F"),
@@ -94,13 +96,19 @@ PLACEMENT = {
     "R23": (142.6, 143.8, 0, "F"), "R24": (142.6, 145.4, 0, "F"),
     "Q1": (146.8, 144.4, 0, "F"),
     "D4": (147.0, 148.0, 0, "F"),
-    "R25": (142.6, 147.4, 0, "F"), "R26": (142.6, 148.9, 0, "F"),
-    "F2": (144.4, 152.0, 90, "F"), "R27": (144.4, 155.6, 90, "F"),
+    # Supply-select links 3 mm apart and labelled, so a bridge can't short +5V to +3V3 (F-05).
+    "R25": (141.9, 147.6, 0, "F"), "R26": (141.9, 150.6, 0, "F"),
+    "F2": (144.4, 152.2, 90, "F"), "R27": (144.4, 155.8, 90, "F"),
 
     # Mounting holes
     "H1": (104.0, 104.0, 0, "F"), "H2": (176.0, 104.0, 0, "F"),
     "H3": (104.0, 156.0, 0, "F"), "H4": (176.0, 156.0, 0, "F"),
 }
+
+# Short bottom-silkscreen names for the test pads.
+TP_LABELS = {"VBUS": "VBUS", "+5V": "5V", "+3V3": "3V3", "GND": "GND", "EN": "EN", "BOOT": "BOOT",
+             "SD_CS": "CS", "I2S_BCLK": "BCK", "I2S_LRCLK": "LRC", "I2S_DOUT": "DIN",
+             "U0TXD": "TX", "U0RXD": "RX", "+5V_AMP": "5VA"}
 
 # Test points on the bottom side in a 2.54 mm-pitch row for a pogo fixture.
 for i, (ref, _net) in enumerate(design.TESTPOINTS):
@@ -204,6 +212,52 @@ def add_zone(board, layer, netname, priority=0, inset=0.0):
     return z
 
 
+def add_track(board, net, a, b, width, layer=pcbnew.F_Cu):
+    t = pcbnew.PCB_TRACK(board)
+    t.SetStart(a)
+    t.SetEnd(b)
+    t.SetWidth(mm(width))
+    t.SetLayer(layer)
+    t.SetNet(board.FindNet(net))
+    t.SetLocked(True)  # exported to Freerouting as fixed wiring
+    board.Add(t)
+
+
+def pad_pos(board, ref, num):
+    return [p for p in board.FindFootprintByReference(ref).Pads() if p.GetNumber() == num][0].GetPosition()
+
+
+def add_fixed_tracks(board):
+    """U2 VDD (pins 7/8, 0.5 mm pitch) to its 100 nF C14: 0.25 mm necks out of
+    the pads join a 0.6 mm bar that drops straight onto C14 (review F-03)."""
+    p7, p8 = pad_pos(board, "U2", "7"), pad_pos(board, "U2", "8")
+    pads = {p.GetNetname(): p.GetPosition() for p in board.FindFootprintByReference("C14").Pads()}
+    c = pads["/+5V_AMP"]
+    bar_y = p7.y + mm(1.06)
+    mid = pcbnew.VECTOR2I((p7.x + p8.x) // 2, bar_y)
+    assert bar_y < c.y < pads["GND"].y and abs(c.x - mid.x) < mm(0.05), \
+        "C14's +5V_AMP pad must be the upper pad, directly under pins 7/8"
+    for p in (p7, p8):
+        add_track(board, "/+5V_AMP", p, pcbnew.VECTOR2I(p.x, bar_y), 0.25)
+    add_track(board, "/+5V_AMP", pcbnew.VECTOR2I(p7.x, bar_y), pcbnew.VECTOR2I(p8.x, bar_y), 0.6)
+    add_track(board, "/+5V_AMP", mid, c, 0.6)
+    # Bulk C15 left of U2: its lower (+5V_AMP) pad drops to the bar line and runs
+    # under the NC pins 5/6 to the bar, so the router can't neck it down.
+    bulk = {p.GetNetname(): p.GetPosition() for p in board.FindFootprintByReference("C15").Pads()}
+    b = bulk["/+5V_AMP"]
+    assert bulk["GND"].y < b.y < bar_y, "C15's +5V_AMP pad must be its lower pad, above the bar line"
+    corner = pcbnew.VECTOR2I(b.x, bar_y)
+    add_track(board, "/+5V_AMP", b, corner, 0.6)
+    add_track(board, "/+5V_AMP", corner, pcbnew.VECTOR2I(p7.x, bar_y), 0.6)
+    # Feed from the load switch side: carry the 0.6 mm track out of the crowded
+    # area round U2 (the router necked it to 0.15 mm there) to open space at
+    # (153, 141), where the router picks it up toward U4.
+    west = pcbnew.VECTOR2I(corner.x - mm(3.0), bar_y)
+    north = pcbnew.VECTOR2I(west.x, bar_y - mm(6.5))
+    add_track(board, "/+5V_AMP", corner, west, 0.6)
+    add_track(board, "/+5V_AMP", west, north, 0.6)
+
+
 def add_text(board, text, x, y, layer, size=1.0):
     t = pcbnew.PCB_TEXT(board)
     t.SetText(text)
@@ -271,6 +325,12 @@ def main():
                 # Connector shells and off-board wire GND pins: solid zone connection
                 # (mechanical + ESD path; routed tracks can't starve their thermal spokes).
                 pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+        if ref == "J1":
+            # The shell overhangs the board edge (F-04): drop body silk that would
+            # print past the edge; F.Fab keeps the full outline.
+            for item in list(fp.GraphicalItems()):
+                if item.GetLayer() == pcbnew.F_SilkS and item.GetBoundingBox().GetLeft() < mm(X0 + 1.5):
+                    fp.Remove(item)
         refobj = fp.Reference()
         refobj.SetTextSize(pcbnew.VECTOR2I(mm(0.8), mm(0.8)))
         refobj.SetTextThickness(mm(0.12))
@@ -290,8 +350,19 @@ def main():
     add_text(board, "SOUNDBOARD REV1 2026-11", 118.0, 158.3, pcbnew.F_SilkS, 0.9)
     add_text(board, "TEST PADS - NOT BENCH VALIDATED", 140.0, 136.0, pcbnew.B_SilkS, 0.8)
     add_text(board, "SPK: BTL - NO PIN IS GND", 166.0, 158.6, pcbnew.F_SilkS, 0.8)
-    add_text(board, "J5 LAMP +-", 149.0, 158.6, pcbnew.F_SilkS, 0.8)
+    add_text(board, "J5 LAMP", 142.9, 158.6, pcbnew.F_SilkS, 0.8)
+    add_text(board, "+", 148.0, 158.6, pcbnew.F_SilkS, 0.8)   # J5 pin 1
+    add_text(board, "-", 150.0, 158.6, pcbnew.F_SilkS, 0.8)   # J5 pin 2
+    # Supply-select links (refs are on F.Fab): rail name beside each footprint.
+    add_text(board, "5V", 139.4, 147.6, pcbnew.F_SilkS, 0.8)    # R25
+    add_text(board, "3V3", 139.0, 150.6, pcbnew.F_SilkS, 0.8)   # R26 (DNP)
+    add_text(board, "FIT 1", 141.9, 149.1, pcbnew.F_SilkS, 0.8)
     add_text(board, "LAMP: R25=5V OR R26=3V3, NOT BOTH", 140.0, 157.5, pcbnew.B_SilkS, 0.8)
+    # Test-pad names on the bottom silkscreen (above the upper row, below the lower row).
+    for i, (ref, net) in enumerate(design.TESTPOINTS):
+        x, y, _r, _s = PLACEMENT[ref]
+        add_text(board, TP_LABELS.get(net, net), x, y - 1.6 if i % 2 == 0 else y + 1.6, pcbnew.B_SilkS, 0.8)
+    add_fixed_tracks(board)
 
     board.Save(OUT)
     # pcbnew rewrites the .kicad_pro of the board it loaded; restore the

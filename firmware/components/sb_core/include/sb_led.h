@@ -13,6 +13,8 @@
  *   NO_FAVORITE   3 blinks                     long press, favorite.mp3 absent
  *   DECODE_ERROR  4 blinks                     file unreadable/corrupt/unsupported
  * Code blinks are 200 ms on / 200 ms off with a 1000 ms gap between rounds.
+ * Any pattern flashed as an overlay ends after 2 rounds, including the
+ * persistent ones (e.g. NO_CARD flashed when the button is pressed).
  */
 #ifndef SB_LED_H
 #define SB_LED_H

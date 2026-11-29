@@ -35,6 +35,26 @@
 | Connector GND pins (J3/J4/J5) get a solid zone connection | The re-route left J4's GND pin with a single thermal spoke (`starved_thermal`). A solid connection also helps with wire strain. It's harder to solder by hand, so preheat or use a bigger tip. |
 | The board was re-routed | Adding J5 changed the netlist, so the earlier candidate (486 segments) was replaced. The new committed board is the release candidate and needs a fresh human or Gemini Neon review. |
 
+## Gemini Neon review triage (reports/review-gemini-neon.md, 2026-11-28)
+
+Each finding was checked against the files and the KiCad libraries before it was fixed.
+
+| ID | Verdict | Action |
+|---|---|---|
+| F-01 BLOCKER: D3 PESD3V3S1UL is SOD882, not SOD-323 | **Confirmed** (KiCad's own symbol for it uses `D_SOD-882`) | D3 is now **PESD3V3L1BA,115** (Nexperia, bidirectional 3.3 V, SOD-323, LCSC C54334012). Footprint unchanged. |
+| F-02 Netclass patterns missing KiCad's `/` prefix | **Confirmed** (every `/+5V_AMP`, `/SW_3V3`, `/SPK_*` segment was 0.25 mm) | Patterns fixed. The lamp nets were added to Power. Routed widths: +5V_AMP, SW_3V3 and lamp nets 0.6 mm, SPK_P/N 0.8 mm, USB 0.2 mm. `SPK_*_AMP` (amp pin to ferrite, about 5-8 mm) stays 0.25 mm on purpose: the TQFN pads are 0.25 mm wide at 0.5 mm pitch, so a wider track can't leave pins 9/10. At 1.4 A peak that is about 15 mΩ, 0.4 % of a 4 Ω speaker. |
+| F-03 U2 decoupling on the wrong side | **Confirmed** | C14 (100 nF) now sits directly under VDD pins 7/8, and C13 (10 µF) is beside it. A fixed fan-out (0.25 mm necks into a 0.6 mm bar) feeds C14, and a fixed 0.6 mm track joins the 47 µF C15, now left of U2. The router keeps fixed tracks, so it can't neck this path down. |
+| F-04 USB-C shell 0.35 mm behind the edge | **Confirmed** | J1 moved 1 mm left, so its shell overhangs the edge by 0.65 mm. Body silkscreen past the edge is dropped (F.Fab keeps the outline). |
+| F-05 R25/R26 unlabelled and too close; TP and J5 labels | **Confirmed** | R25/R26 are now 3 mm apart, with front silkscreen `5V`, `3V3` and `FIT 1`. `+` and `-` are printed under J5's pins. All 13 test pads have bottom silkscreen names. |
+| F-06 Persistent LED pattern flashed as an overlay never ends | **Confirmed**. A new host test fails on the old code. | Overlays of repeat-forever patterns now end after 2 rounds. |
+| F-07 Audio tail clipped, and a cancelled sound stalls 30-180 ms | **Confirmed** | `audio_out_end(drain)`: a finished sound plays its queued tail and is then muted. A cancel mutes, then preloads zeros into the DMA ring (under 1 ms). |
+| F-08 5 ms amp settle is marginal | Accepted | Now 20 ms. |
+| F-09 J2/U1 decoupling distance, U3 FB tap, paste over thermal vias | Partly fixed | C11/C12 moved next to J2 pin 4, and C9 (100 nF) moved closer to U1 than C8. The FB tap stays: the ~150 mA load sits over a solid inner plane, which the reviewer also judged acceptable. Inspect the thermal-via paste after reflow (ORDERING.md). |
+| F-10 Lamp 100 % duty, EOS on 4096-byte multiples, lamp blip on bad files | **Confirmed** | Duty max is 2^10 (constant on). The file reader peeks for EOF so the last chunk is flagged. The lamp turns on only once audio starts. |
+| F-11 BOM details | Accepted | D1/D4 manufacturer field now names TECH PUBLIC (the LCSC part). The L1 note and a DigiKey/Mouser backup were added. The F2 voltage drop is noted in BRINGUP 5b, and J1 stake soldering in ORDERING. |
+| F-12 Lamp block overlaps the A3 title block | **Confirmed** | Schematic paper is now A2. |
+| Routing: GND via inside the edge clearance | Found in this pass | Freerouting doesn't apply KiCad's 0.3 mm edge rule. `route.py` now removes GND vias inside it, along with their stubs. The pads they served are connector shells with solid pour connections, and DRC confirms nothing is left unconnected. |
+
 ## ERC/DRC waivers
 
 | Check | Item | Rationale |
@@ -53,7 +73,7 @@
 | DS-002: no datasheets dir | Addressed | `hardware/datasheets/MANIFEST.md` lists the sources and hashes. PDFs aren't committed (copyright). |
 | EG-001: CC1/CC2 unprotected | **Accepted risk (Rev 1)** | Low-energy sense lines behind 5.1k/10k. Rev 2 could add a 2-line TVS. |
 | CC-002: 0.15 mm neck-down on CC2_SENSE, I2S_DOUT | Accepted | Low-current signals, limited by the router near pads. |
-| EMC RP-001: signal vias without a GND return via within 1 mm | **Mitigated** | `route.py` places GND vias beside signal vias (45 added on the current board). 6 error/warning-level findings remain on dense nets (I2S_LRCLK, I2S_BCLK, I2S_DOUT, SD_CS, SD_CLK, USB_DN). Recommend a manual tidy of those vias in a human layout pass. |
+| EMC RP-001: signal vias without a GND return via within 1 mm | **Mitigated** | `route.py` places GND vias beside signal vias (37 added on the current board). 8 error/warning-level findings remain on dense signal nets. Recommend a manual tidy of those vias in a human layout pass. |
 | EMC CK-003: I2S_BCLK within 4 mm of J5 | Accepted | The lamp lead carries DC/5 kHz PWM. BCLK runs over the solid In1 GND plane. Keep the lamp wires twisted and short. |
 | EMC ES-001: U6 far from J2 | Measurement artefact | The analyzer measures to J2's footprint origin. U6 sits beside J2's contact row. |
 | EMC GP-001 (SPK_P/N, BTN_EXT), CK-003 (LRCLK near J3), DC-001/003, SW-001 | Accepted / info | These are low-frequency or ferrite-filtered nets. The buck harmonics are noted for later EMC testing. Nothing here is a certification claim. |
@@ -65,6 +85,6 @@ kicad-happy is a second reviewer, not an electrical authority. A clean run doesn
 
 The full pipeline was re-run from a clean clone on 2026-11-28 and passed every gate (ERC 0, DRC 0 / 0 unconnected / 0 parity).
 `hardware/soundboard.kicad_sch` regenerates byte-identical. **Freerouting is not deterministic**: the same
-inputs gave 490 track segments where the board committed then had 486 (the current board, with the button lamp, has 530 segments and 160 vias). Treat the **committed**
+inputs gave 490 track segments where the board committed then had 486 (the current board, after the button lamp and the Gemini fixes, has 544 segments and 152 vias). Treat the **committed**
 `hardware/soundboard.kicad_pcb` + `manufacturing/` (with `SHA256SUMS`) as the release candidate. Re-running
 `scripts/route.py` creates a new candidate that has to be reviewed again before ordering.

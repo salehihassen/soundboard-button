@@ -176,7 +176,7 @@
       },
       {
         "netclass": "Power",
-        "pattern": "+5V_AMP"
+        "pattern": "/+5V_AMP"
       },
       {
         "netclass": "Power",
@@ -184,7 +184,19 @@
       },
       {
         "netclass": "Power",
-        "pattern": "SW_3V3"
+        "pattern": "/SW_3V3"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/LAMP_*"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/BTN_LED_PWR"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/BTN_LED_K"
       },
       {
         "netclass": "Power",
@@ -192,11 +204,15 @@
       },
       {
         "netclass": "Speaker",
-        "pattern": "SPK_*"
+        "pattern": "/SPK_P"
+      },
+      {
+        "netclass": "Speaker",
+        "pattern": "/SPK_N"
       },
       {
         "netclass": "USB",
-        "pattern": "USB_D*"
+        "pattern": "/USB_D*"
       }
     ]
   },

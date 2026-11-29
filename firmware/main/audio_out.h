@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -18,8 +19,10 @@ esp_err_t audio_out_begin(uint32_t rate_hz);
 /* Write interleaved stereo frames; blocks until queued (bounded timeout). */
 esp_err_t audio_out_write(const int16_t *stereo, size_t frames);
 
-/* Mute the amplifier, then push silence through the DMA ring so no stale
- * audio remains for the next start. */
-void audio_out_end(void);
+/* Finish a sound. drain=true (played to the end): push silence through the
+ * DMA ring so the queued tail plays out, then mute. drain=false (cancelled or
+ * failed): mute at once and overwrite the ring with silence without waiting,
+ * so the next sound starts quickly and no stale audio remains. */
+void audio_out_end(bool drain);
 
 uint32_t audio_out_rate(void);

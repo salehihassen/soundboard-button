@@ -10,7 +10,7 @@
 
 #include "pinmap.h"
 
-#define AMP_SD_MODE_SETTLE_MS 5
+#define AMP_SD_MODE_SETTLE_MS 20 /* TPS22917 t_ON ~4 ms typ with CT = 1 nF; 5x margin */
 
 #ifdef CONFIG_SB_CARD_DETECT_NONE
 #define DET_ENABLED 0

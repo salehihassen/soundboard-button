@@ -47,11 +47,13 @@ The parts cost is about $12.90 per board at qty-5 LCSC prices, excluding PCB, sp
 | SWPA4030S3R9MT (L1, 3.9 µH) | LCSC: only 10 in stock (APSWPA4030S3R9MTF) | Buy enough at LCSC now, or use any shielded 4×4 mm 3.9 µH with Isat ≥ 2.5 A and the same pad layout (e.g. another SWPA4030 source). |
 | PTS810 tact switches (SW1-3) | LCSC 857 in stock | fine |
 | ESP32-S3-WROOM-1-N8R8 | LCSC ~10k | fine |
-| PESD3V3S1UL (D3), 1206L150THYR (F1) | Not listed at LCSC | DigiKey/Mouser (both standard parts) |
+| PESD3V3L1BA,115 (D3, SOD-323) | LCSC C54334012 in stock | fine. It replaces PESD3V3S1UL, which is the SOD882 package and wouldn't fit the pads (Gemini review F-01) |
+| 1206L150THYR (F1) | Not listed at LCSC | DigiKey/Mouser (standard part) |
+| SWPA4030S3R9MT (L1) backup | LCSC only stocks the APV equivalent | Add 2 genuine Sunlord parts (or any shielded 4×4×3 mm 3.9 µH, Isat ≥ 2.5 A) to the DigiKey/Mouser order |
 | Lamp parts: AO3400A (Q1), JK-SMD0805-020-30V (F2), 0805 0R (R27) | LCSC in stock (hundreds of thousands) | fine |
 | Everything else | LCSC in stock (thousands) | fine |
 
-Suggested split: **DigiKey or Mouser** for U3, D3, F1 (plus spares). **LCSC** for everything
+Suggested split: **DigiKey or Mouser** for U3, F1 and a backup L1 (plus spares). **LCSC** for everything
 else (the lcsc column in `manufacturing/soundboard-bom.csv`). Order 2-3 spares of every
 0603 passive and of U2 and U3 in case one is lost or damaged during hand assembly.
 
@@ -74,6 +76,9 @@ Exact SKUs haven't been chosen. Check that each one fits the board's specs:
 - Order a **stainless stencil** with the PCB (JLC "SMT stencil", framework optional) and use
   paste with a hotplate or hot air. Two parts are hard to solder with an iron alone:
   - **U2 MAX98357A TQFN-16, 3×3 mm, 0.5 mm pitch, exposed pad.** The pad must be soldered (GND and heat). Use paste and reflow.
+    The four 0.2 mm thermal vias under the pad are open on top, so a little paste wicks into them. Inspect the joint after reflow.
+  - **J1 USB-C:** its rear shield stakes are shorter than the 1.6 mm board is thick. After reflowing the 16 SMD pins, flood all four
+    shield slots with solder from both sides so the connector can't lift when you unplug the cable.
   - **J1 USB-C (16 pins, fine pitch) and U1's ground pad.** Reflow, then inspect for bridges.
 - Assembly order: U3, L1, C1-C5 (3V3 rail) → power up and check 3.3 V → U1 → USB enumerate →
   J2, U6, SD passives → U4, U2, amp passives → connectors. See `docs/BRINGUP.md`.

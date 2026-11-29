@@ -94,6 +94,25 @@ def add_return_vias(board, radii_mm=(0.9, 1.0, 1.2), clearance_mm=0.25):
     return added
 
 
+def drop_edge_gnd_vias(board, clearance_mm=0.45):  # 0.3 mm rule + outline width margin
+    """Remove GND vias Freerouting put inside the board-edge clearance, with the
+    stub tracks that only served them. Freerouting doesn't apply KiCad's edge
+    rule; the outer GND pours (solid on connector shells) carry those pads, and
+    the DRC unconnected-items gate proves it."""
+    edge = board.GetBoardEdgesBoundingBox()
+    removed = 0
+    for v in [t for t in board.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and t.GetNetname() == "GND"]:
+        p, r = v.GetPosition(), v.GetWidth(pcbnew.F_Cu) // 2 + pcbnew.FromMM(clearance_mm)
+        if min(p.x - edge.GetLeft(), edge.GetRight() - p.x, p.y - edge.GetTop(), edge.GetBottom() - p.y) >= r:
+            continue
+        for t in [t for t in board.GetTracks() if t.Type() == pcbnew.PCB_TRACE_T and t.GetNetname() == "GND"]:
+            if p in (t.GetStart(), t.GetEnd()):
+                board.Remove(t)
+        board.Remove(v)
+        removed += 1
+    return removed
+
+
 def main():
     board = pcbnew.LoadBoard(PCB)
     if not pcbnew.ExportSpecctraDSN(board, DSN):
@@ -121,6 +140,11 @@ def main():
     from gen_pcb import add_zone
     add_zone(board, pcbnew.F_Cu, "GND", inset=0.3)
     add_zone(board, pcbnew.B_Cu, "GND", inset=0.3)
+    # Removing items invalidates pcbnew's connectivity caches, which crashed
+    # later steps: save, reload, then edit the fresh board.
+    board.Save(PCB)
+    board = pcbnew.LoadBoard(PCB)
+    print(f"removed {drop_edge_gnd_vias(board)} GND vias inside the edge clearance")
     filler = pcbnew.ZONE_FILLER(board)
     filler.Fill(board.Zones())
     board.Save(PCB)

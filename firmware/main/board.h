@@ -20,7 +20,7 @@ bool board_card_detect_enabled(void);
 
 /*
  * MAX98357A sequencing. SD_MODE must never be above the amp's VDD, so:
- *   power on:  AMP_PWR_EN high, wait >= 5 ms, then AMP_SD high (unmute);
+ *   power on:  AMP_PWR_EN high, wait >= 20 ms, then AMP_SD high (unmute);
  *   power off: AMP_SD low first, then AMP_PWR_EN low.
  * AMP_SD low = amplifier shutdown, used as the idle mute.
  */

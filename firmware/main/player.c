@@ -288,7 +288,17 @@ static play_result_t play_file(const char *path)
             break;
         }
 
-        esp_audio_simple_dec_raw_t raw = {.buffer = s_in, .len = (uint32_t)n, .eos = n < sizeof s_in};
+        bool eos = n < sizeof s_in;
+        if (!eos) {
+            /* A file that is an exact multiple of the read size must still
+             * flag its last chunk, or the decoder keeps its final frame. */
+            int c = fgetc(f);
+            eos = c == EOF;
+            if (!eos) {
+                ungetc(c, f);
+            }
+        }
+        esp_audio_simple_dec_raw_t raw = {.buffer = s_in, .len = (uint32_t)n, .eos = eos};
         while (raw.len > 0 && result == PLAY_DONE) {
             esp_audio_simple_dec_out_t out = {.buffer = s_out, .len = s_out_cap};
             esp_audio_err_t ret = esp_audio_simple_dec_process(dec, &raw, &out);
@@ -329,6 +339,7 @@ static play_result_t play_file(const char *path)
                     }
                     sb_upsampler_init(&up, plan.factor);
                     started = true;
+                    lamp_set_playing(true); /* only for audio that really plays */
                     ESP_LOGI(TAG, "%lu Hz x%u ch -> %lu Hz, gain %u, first audio after %lu ms",
                              (unsigned long)info.sample_rate, info.channel, (unsigned long)plan.out_rate,
                              gain, (unsigned long)(board_now_ms() - t0));
@@ -367,7 +378,7 @@ static play_result_t play_file(const char *path)
     esp_audio_simple_dec_close(dec);
     fclose(f);
     if (started) {
-        audio_out_end();
+        audio_out_end(result == PLAY_DONE);
     }
     if (guard.total_errors > 0) {
         ESP_LOGW(TAG, "%lu decoder errors in %s", (unsigned long)guard.total_errors, path);
@@ -412,7 +423,6 @@ static void handle_request(sb_request_t req)
 
         ESP_LOGI(TAG, "play %s", s_path);
         led_set_base(SB_LED_PLAYING);
-        lamp_set_playing(true);
         play_result_t r = play_file(s_path);
         lamp_set_playing(false);
         led_set_base(idle_pattern());

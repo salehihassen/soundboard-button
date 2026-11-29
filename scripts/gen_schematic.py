@@ -282,7 +282,7 @@ def main():
                   effects(size=1.5, justify=["left"]), ["uuid", uid("text", "notes")]])
 
     sch = ["kicad_sch", ["version", 20250114], ["generator", Q("eeschema")], ["generator_version", Q("10.0")],
-           ["uuid", ROOT_UUID], ["paper", Q("A3")],
+           ["uuid", ROOT_UUID], ["paper", Q("A2")],
            ["title_block", ["title", Q("Soundboard Button Rev 1")], ["date", Q("2026-11-28")],
             ["rev", Q("1.0-rc")], ["comment", 1, Q("ESP32-S3 + MAX98357A + microSD, USB-C powered")],
             ["comment", 2, Q("NOT bench validated - see reports/STATUS.md")]],

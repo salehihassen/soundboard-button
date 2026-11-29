@@ -10,7 +10,7 @@ USB-C (J1) ─ VBUS ─┬─ TVS D1, 100n C19, ESD U5 (D+/D-)
                    └─ PTC F1 1.5A ─ +5V ─┬─ AP63203 buck U3 ─ +3V3 ─ ESP32-S3-WROOM-1 U1, microSD J2
                                          └─ TPS22917 load switch U4 (GPIO15) ─ +5V_AMP ─ MAX98357A U2 ─ FB1/FB2 ─ J3 speaker
 CC1/CC2 ─ 5.1k Rd (R1/R2) to GND, plus 10k (R3/R4) to ADC GPIO1/GPIO2 for source-current detection
-Button: J4 (offboard) ─ 1k ─ GPIO8, with 10k pull-up. SW1 is an onboard button in parallel. PESD D3 protects the line.
+Button: J4 (offboard) ─ 1k ─ GPIO8, with 10k pull-up. SW1 is an onboard button in parallel. D3 (PESD3V3L1BA, SOD-323) protects the line.
 Lamp:   +5V ─ R25 (0R) ─┐                              (fit R25 OR R26, never both)
         +3V3 ─ R26 (DNP) ┴ LAMP_V ─ F2 200mA PTC ─ R27 (0R) ─ J5.1 ─ bulb ─ J5.2 ─ Q1 AO3400A drain (D4 clamp) ─ GND
         GPIO16 ─ R23 100R ─ Q1 gate, R24 100k to GND
@@ -56,7 +56,7 @@ The 57 µF of amplifier bulk (C13/C14/C15) sits behind U4. U4's slew is set by C
 by firmware after boot. R5 holds U4 off during reset.
 
 **Amplifier SD_MODE sequencing.** SD_MODE may not exceed VDD_AMP + 0.3 V, so the order is:
-AMP_PWR_EN high, wait 5 ms or more, then AMP_SD high. Power-down runs in reverse. R16 keeps SD_MODE low while
+AMP_PWR_EN high, wait 20 ms or more (TPS22917 t_ON is about 4 ms), then AMP_SD high. Power-down runs in reverse. R16 keeps SD_MODE low while
 GPIO7 floats during reset, and R15 (1 kΩ) limits current if the sequence is violated.
 
 ## Key component decisions
