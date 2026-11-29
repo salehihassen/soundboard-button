@@ -37,6 +37,9 @@ kicad-cli sch export bom \
   --group-by 'Value,Footprint,MPN,${DNP}' --ref-range-delimiter '' \
   -o hardware/bom.csv "$SCH" >/dev/null
 
+# JLCPCB assembly (PCBA) upload files: JLC column names, SMD-only and with-THT sets.
+python3 scripts/export_jlc_pcba.py
+
 # Documentation / review renders.
 kicad-cli sch export pdf -o "$OUT/soundboard-schematic.pdf" "$SCH" >/dev/null
 kicad-cli pcb export pdf --mode-separate --cdnp \

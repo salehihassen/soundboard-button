@@ -15463,7 +15463,7 @@
 		(property "Reference" "H1"
 			(at 0 -4.15 0)
 			(layer "F.Fab")
-			(uuid "223cf338-a7cd-43d3-84a9-b715a33ff659")
+			(uuid "f7d7cd91-653c-4c10-b9d4-3cab9346cdf2")
 			(effects
 				(font
 					(size 0.8 0.8)
@@ -15474,7 +15474,7 @@
 		(property "Value" "M3"
 			(at 0 4.15 0)
 			(layer "F.Fab")
-			(uuid "0bb80526-7837-4af0-b0b7-e5175ca9067a")
+			(uuid "dde5edaf-2cf9-4fdb-b26a-5a16c1d55497")
 			(effects
 				(font
 					(size 1 1)
@@ -15486,7 +15486,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "23371a9a-935c-4fce-bc5c-c1e82b810bf4")
+			(uuid "d2dfcddd-c9ae-437e-aac0-a8e828fd47e2")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15497,7 +15497,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "3471ae6d-f3b6-4d7d-9aec-a33abd3b37a4")
+			(uuid "bf772188-05e5-4f17-bc02-e7bcbf800d7b")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -19942,6 +19942,18 @@
 				(size 0.9 0.9)
 				(thickness 0.15)
 			)
+		)
+	)
+	(gr_text "Made on Earth by \nhumans... and AI."
+		(at 164.5 131.5 0)
+		(layer "F.SilkS")
+		(uuid "dd16ece8-77ec-4de9-9128-23b485895054")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify left bottom)
 		)
 	)
 	(gr_text "VBUS"
