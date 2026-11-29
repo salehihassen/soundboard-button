@@ -297,6 +297,17 @@ def add_fixed_tracks(board):
     north = pcbnew.VECTOR2I(west.x, bar_y - mm(6.5))
     add_track(board, "/+5V_AMP", corner, west, 0.6)
     add_track(board, "/+5V_AMP", west, north, 0.6)
+    # U2's GND pins (3, 11, 15; 0.25 mm pads at 0.5 mm pitch) tie straight inward to the
+    # GND exposed pad, whose vias reach the In1 plane. A 0.6 mm Power-class GND track
+    # can't enter those pins without necking, which the router no longer does.
+    ep = board.FindFootprintByReference("U2").GetPosition()
+    inside = mm(0.3)  # end 0.3 mm in from the EP centre on the pin's axis
+    for num in ("3", "11", "15"):
+        p = pad_pos(board, "U2", num)
+        dx, dy = p.x - ep.x, p.y - ep.y
+        end = (pcbnew.VECTOR2I(ep.x + (inside if dx > 0 else -inside), p.y) if abs(dx) > abs(dy)
+               else pcbnew.VECTOR2I(p.x, ep.y + (inside if dy > 0 else -inside)))
+        add_track(board, "GND", p, end, 0.25)
 
 
 SILK_MIN_WIDTH_MM = 0.15  # JLCPCB's minimum silkscreen line; KiCad's libraries use 0.12
@@ -410,7 +421,7 @@ def main():
             n = pin_net.get((ref, pad.GetNumber()))
             if n:
                 pad.SetNet(netinfo[n])
-            if pad.GetNumber() == "SH" or (ref in ("J3", "J4", "J5") and n == "GND"):
+            if pad.GetNumber() == "SH" or (ref in ("J3", "J4", "J5", "U2") and n == "GND"):
                 # Connector shells and off-board wire GND pins: solid zone connection
                 # (mechanical + ESD path; routed tracks can't starve their thermal spokes).
                 pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)

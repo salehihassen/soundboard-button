@@ -89,6 +89,25 @@ via-in-pad fix. Its Danger items, and what changed:
 | Negative soldermask expansion 0.04 mm (50) | Harmless | No pad has a negative mask margin. KiCad exports 1:1 openings and JLC applies its own expansion. |
 | PTH without pad (12) | False positive | NPTH mounting holes and J1's locating pegs are unplated on purpose. |
 
+## Router settings and power-path widths (2026-11-29)
+
+Building the DFM checks turned up a defect in the board pushed as `6c37454`. DRC passed it, but the fuse fed U3 and U4
+through a **0.15 mm bottleneck on +5V**: up to ~1.2 A of amp current on a hair-thin track. Freerouting's
+default fallback ("continue-auto-neck") reroutes a whole net at 0.15 mm when it won't fit at its net-class
+width. Which net it hits varies from route to route (the next route necked VBUS instead).
+
+- `route.py` runs Freerouting with `--router.autorouter.fallback_strategies=continue-no-neck`. Automatic
+  neckdown *at pins* stays on (fine-pitch pins need it). The DSN `via_at_smd` control is ignored; vias in pads are
+  turned off with `--router.autorouter.via_in_pad=false --router.autorouter.via_touching_pad=false`.
+- U2's GND pins 3/11/15 (0.25 mm pads) are tied straight to the GND exposed pad by fixed 0.25 mm tracks and given
+  a solid pour connection. Without necking, the router can't reach them at the Power class's 0.6 mm.
+- Post-route clean-up: router tee junctions on fixed tracks are split (KiCad only treats track *ends* as
+  junctions), and free-ended stubs under 1 mm are removed. Return GND vias now keep their whole ring out of
+  no-via zones.
+- **Guard:** `design.POWER_PATHS` lists the high-current paths with a minimum width. `check_dfm.py power-path`
+  fails if a path only connects through narrower copper, which flags `6c37454`'s two +5V paths. Runs in CI.
+- Test points moved to the front (owner preference) as a 5 x 3 grid under the module, labels underneath.
+
 ## Gemini Neon review triage (reports/review-gemini-neon.md, 2026-11-28)
 
 Each finding was checked against the files and the KiCad libraries before it was fixed.

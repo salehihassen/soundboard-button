@@ -148,6 +148,75 @@ def trim_fixed_stubs(board):
     return trimmed
 
 
+def split_at_t_junctions(board):
+    """Where one track ends on the middle of another same-net track (the router
+    likes to tee into a fixed feed), split the other track there. KiCad only counts
+    track *ends* as junctions, so an unsplit tee reads as a dangling end."""
+    split = 0
+    tracks = [t for t in board.GetTracks() if t.Type() == pcbnew.PCB_TRACE_T]
+    for t in tracks:
+        for pt in (t.GetStart(), t.GetEnd()):
+            for o in tracks:
+                if o is t or o.GetNetCode() != t.GetNetCode() or o.GetLayer() != t.GetLayer():
+                    continue
+                a, b = o.GetStart(), o.GetEnd()
+                if pt in (a, b) or not o.HitTest(pt, 0):
+                    continue
+                # split point: pt projected onto o's centreline
+                ab = b - a
+                k = max(0.0, min(1.0, ((pt.x - a.x) * ab.x + (pt.y - a.y) * ab.y) / float(ab.x ** 2 + ab.y ** 2)))
+                m = pcbnew.VECTOR2I(int(round(a.x + k * ab.x)), int(round(a.y + k * ab.y)))
+                if m in (a, b):
+                    continue
+                tail = pcbnew.PCB_TRACK(board)  # (PCB_TRACK(o) would make o the *parent*, not a copy)
+                tail.SetStart(m)
+                tail.SetEnd(b)
+                tail.SetWidth(o.GetWidth())
+                tail.SetLayer(o.GetLayer())
+                tail.SetNet(o.GetNet())
+                tail.SetLocked(o.IsLocked())
+                o.SetEnd(m)
+                board.Add(tail)
+                tracks.append(tail)
+                if t.GetStart() == pt:
+                    t.SetStart(m)
+                else:
+                    t.SetEnd(m)
+                split += 1
+                break
+    return split
+
+
+def drop_dangling_tracks(board):
+    """Remove router-made track stubs with a free end (pure leftovers; they carry no
+    current). Locked (fixed) tracks are left to trim_fixed_stubs."""
+    zones = list(board.Zones())
+    removed = 0
+    while True:
+        tracks = [t for t in board.GetTracks() if t.Type() == pcbnew.PCB_TRACE_T]
+        vias = [t for t in board.GetTracks() if t.Type() == pcbnew.PCB_VIA_T]
+        pads = list(board.GetPads())
+
+        def joined(t, pt):
+            net = t.GetNetCode()
+            return (any(o is not t and o.GetNetCode() == net and o.IsOnLayer(t.GetLayer()) and o.HitTest(pt, 0)
+                        for o in tracks)
+                    or any(v.GetNetCode() == net and v.HitTest(pt, 0) for v in vias)
+                    or any(p.GetNetCode() == net and p.IsOnLayer(t.GetLayer()) and p.HitTest(pt) for p in pads)
+                    or any(z.GetNetCode() == net and not z.GetIsRuleArea()
+                           and z.HitTestFilledArea(t.GetLayer(), pt) for z in zones))
+
+        # Short ones only: a long free-ended track would mean a real routing fault,
+        # which DRC should report rather than this quietly deleting it.
+        stubs = [t for t in tracks if not t.IsLocked() and t.GetLength() < pcbnew.FromMM(1.0)
+                 and not (joined(t, t.GetStart()) and joined(t, t.GetEnd()))]
+        if not stubs:
+            return removed
+        for t in stubs:
+            board.Remove(t)
+            removed += 1
+
+
 def main():
     board = pcbnew.LoadBoard(PCB)
     if not pcbnew.ExportSpecctraDSN(board, DSN):
@@ -190,6 +259,8 @@ def main():
     board = pcbnew.LoadBoard(PCB)
     print(f"removed {drop_edge_gnd_vias(board)} GND vias inside the edge clearance")
     print(f"trimmed {trim_fixed_stubs(board)} unused fixed-track tails")
+    print(f"split {split_at_t_junctions(board)} tracks at tee junctions")
+    print(f"removed {drop_dangling_tracks(board)} dangling router stubs")
     filler = pcbnew.ZONE_FILLER(board)
     filler.Fill(board.Zones())
     board.Save(PCB)
