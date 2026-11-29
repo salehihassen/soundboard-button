@@ -331,6 +331,22 @@ ERC_WAIVERS = [
 ]
 
 # Nets that carry power flags (no power_out pin drives them in the schematic).
+# High-current copper paths and the narrowest track each may use end to end
+# (scripts/check_dfm.py). Routers neck nets down when space is tight; these must
+# not be. Width: 1 oz outer copper, ~10 C rise. 0.4 mm carries ~1.2 A, the
+# amplifier's peak. The 0.24 mm path allows the 0.25 mm necks into U2's 0.5 mm-pitch
+# VDD pins (gen_pcb.add_fixed_tracks).
+POWER_PATHS = [
+    # (net, from pads, to pads, min track width mm, what)
+    ("VBUS", ["J1.A4", "J1.B9", "J1.A9", "J1.B4"], ["F1.1"], 0.4, "USB-C to fuse"),
+    ("+5V", ["F1.2"], ["U4.1"], 0.4, "fuse to amp load switch"),
+    ("+5V", ["F1.2"], ["U3.3"], 0.4, "fuse to LDO input"),
+    ("/+5V_AMP", ["U4.6"], ["C15.1"], 0.4, "load switch to amp bulk cap"),
+    ("/+5V_AMP", ["U4.6"], ["U2.7", "U2.8"], 0.24, "load switch to amp VDD pins"),
+    ("/SPK_P", ["FB1.2"], ["J3.1"], 0.4, "speaker +"),
+    ("/SPK_N", ["FB2.2"], ["J3.2"], 0.4, "speaker -"),
+]
+
 PWR_FLAGS = ["VBUS", "+5V", "GND"]  # +3V3 is driven by the LDO power-output pin (Rev C)
 
 # Power-port nets drawn with KiCad power symbols; all other nets use labels.

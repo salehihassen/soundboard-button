@@ -19,10 +19,10 @@
         "copper_text_size_h": 1.0,
         "copper_text_size_v": 1.0,
         "copper_text_thickness": 0.15,
-        "silk_line_width": 0.12,
+        "silk_line_width": 0.15,
         "silk_text_size_h": 0.8,
         "silk_text_size_v": 0.8,
-        "silk_text_thickness": 0.12,
+        "silk_text_thickness": 0.15,
         "pads": {
           "drill": 0.0,
           "height": 1.0,
@@ -43,7 +43,7 @@
         "min_copper_edge_clearance": 0.3,
         "min_silk_clearance": 0.0,
         "min_text_height": 0.8,
-        "min_text_thickness": 0.12,
+        "min_text_thickness": 0.15,
         "solder_mask_to_copper_clearance": 0.0,
         "use_height_for_length_calcs": true
       },

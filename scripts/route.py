@@ -55,6 +55,7 @@ def add_return_vias(board, radii_mm=(0.9, 1.0, 1.2), clearance_mm=0.25):
         for layer in COPPER:
             if pad.IsOnLayer(layer):
                 obstacles.append((layer, pad.GetEffectiveShape(layer), pad.GetNetCode()))
+    via_r = pcbnew.FromMM(0.3)  # 0.6 mm stitching via
     hole_gap = pcbnew.FromMM(0.85)  # centre spacing; 0.3 mm drills -> 0.55 mm hole-to-hole
     holes = [v.GetPosition() for v in board.GetTracks() if v.Type() == pcbnew.PCB_VIA_T]
     holes += [pad.GetPosition() for pad in board.GetPads() if pad.HasHole()]
@@ -69,7 +70,9 @@ def add_return_vias(board, radii_mm=(0.9, 1.0, 1.2), clearance_mm=0.25):
             if not (edge.GetLeft() + margin < p.x < edge.GetRight() - margin and
                     edge.GetTop() + margin < p.y < edge.GetBottom() - margin):
                 continue
-            if any(z.GetLayerSet().Contains(pcbnew.F_Cu) and z.Outline().Contains(p) for z in keepouts):
+            # Whole via, not just its centre: gen_pcb's no-via zones under labels are
+            # tight, and a ring overlapping the edge still violates them.
+            if any(z.GetDoNotAllowVias() and z.Outline().Collide(p, via_r) for z in keepouts):
                 continue
             if any(cy.Contains(p) for cy in courtyards):
                 continue
@@ -152,7 +155,16 @@ def main():
     if os.path.exists(SES):
         os.remove(SES)
     cmd = ["freerouting", "-de", DSN, "-do", SES, "-mp", PASSES, "-mt", "1",
-           "--gui.enabled=false"]
+           "--gui.enabled=false",
+           # No vias in or touching SMD pads: solder wicks down open holes, and the
+           # owner hand-solders with a stencil. (A DSN `via_at_smd` control is ignored.)
+           "--router.autorouter.via_in_pad=false", "--router.autorouter.via_touching_pad=false",
+           # When a net won't fit at its net-class width, the default fallback
+           # ("continue-auto-neck") reroutes the *whole net* at 0.15 mm. That thinned
+           # VBUS / +5V end to end. Keep going without necking; DRC's unconnected
+           # check and check_dfm's power-path widths catch what that leaves.
+           # (Automatic neckdown at pins stays on: fine-pitch pins need it.)
+           "--router.autorouter.fallback_strategies=continue-no-neck"]
     print("+", " ".join(cmd), flush=True)
     log = open(os.path.join(ROOT, "build", "freerouting.log"), "w")
     subprocess.run(cmd, check=True, stdout=log, stderr=subprocess.STDOUT, timeout=1800)

@@ -69,6 +69,26 @@ A push button is symmetric, so the drawing was kept:
 - The generator no longer overwrites the hand schematic (see SPEC "Design sources"). ERC waivers are taken from
   the KiCad-maintained project file, because they are keyed by schematic position.
 
+## JLCDFM report triage (2026-11-29, Rev C intermediate Gerbers)
+
+Thresholds come from JLCPCB's capabilities page (2026-11-29): SMD pad-to-pad 0.15 mm (different nets), pad to silkscreen
+0.15 mm, silkscreen line 0.15 mm or wider, plated slot 0.35 mm or wider (multi-layer).
+
+The owner ran JLCPCB's DFM tool on an intermediate export: test points just moved to the front, routed before the
+via-in-pad fix. Its Danger items, and what changed:
+
+| JLCDFM item | Verdict | Fix / guard |
+|---|---|---|
+| Via placed within a pad (50 warnings) | **Real** | Freerouting's fanout put vias in SMD pads; the DSN `via_at_smd` control is ignored. `route.py` now passes `--router.autorouter.via_in_pad=false --router.autorouter.via_touching_pad=false`. Guarded by `check_dfm.py via-in-pad` (allowlist: U3's deliberate tab heat vias). |
+| Pad spacing 0.1 mm (1 Danger) | **Real on that export** (same-net pads of different parts, so KiCad clearance ignored it) | Gone after the re-route. Guarded by `check_dfm.py pad-spacing` (any net, different parts, < 0.15 mm). |
+| Silkscreen to pad 0.12 mm (25 Danger) | Cosmetic for library silk (the Gerber export subtracts the mask, so silk never prints on a pad) | Our own labels: `check_dfm.py text-pad` error at < 0.15 mm. Library silk: warning only. |
+| Silkscreen to hole 0 mm (49 Danger) | Mostly cosmetic (vias under library silk, which the fab clips). Two were **our labels** ("3V3", the back REV C note). | `gen_pcb.add_text` puts a no-via keepout under every label; `check_dfm.py text-hole` errors if one has a hole anyway. Library silk: warning. |
+| Slot width 0.6 mm (4 Danger) | **Accepted** | J1's four plated shell slots, as drawn by the stock HRO TYPE-C-31-M-12 footprint. That's the USB-C JLC stocks and assembles, and 0.6 mm is well above JLC's multi-layer minimum plated slot of 0.35 mm (jlcpcb.com/capabilities, checked 2026-11-29). |
+| Silkscreen line width 0.12 mm (59 warnings) | Real but cosmetic | `gen_pcb.widen_thin_silk` raises library strokes to 0.15 mm. Board silk defaults and DRC `min_text_thickness` are 0.15 mm. Guarded by `check_dfm.py silk-width`. |
+| Annular ring 0.13 mm, pad-to-line 0.14 mm, THT-to-SMD, multi-segment mask openings | Warnings within JLC's 4-layer capability | none |
+| Negative soldermask expansion 0.04 mm (50) | Harmless | No pad has a negative mask margin. KiCad exports 1:1 openings and JLC applies its own expansion. |
+| PTH without pad (12) | False positive | NPTH mounting holes and J1's locating pegs are unplated on purpose. |
+
 ## Gemini Neon review triage (reports/review-gemini-neon.md, 2026-11-28)
 
 Each finding was checked against the files and the KiCad libraries before it was fixed.

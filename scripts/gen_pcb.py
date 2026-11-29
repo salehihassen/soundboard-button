@@ -104,14 +104,16 @@ PLACEMENT = {
     "H3": (104.0, 156.0, 0, "F"), "H4": (176.0, 156.0, 0, "F"),
 }
 
-# Short bottom-silkscreen names for the test pads.
+# Short silkscreen names for the test pads.
 TP_LABELS = {"VBUS": "VBUS", "+5V": "5V", "+3V3": "3V3", "GND": "GND", "EN": "EN", "BOOT": "BOOT",
              "SD_CS": "CS", "I2S_BCLK": "BCK", "I2S_LRCLK": "LRC", "I2S_DOUT": "DIN",
              "U0TXD": "TX", "U0RXD": "RX", "+5V_AMP": "5VA"}
 
-# Test points on the bottom side in a 2.54 mm-pitch row for a pogo fixture.
+# Test points on the front (owner preference): a 5 x 3 grid in the open area under
+# the ESP32 module, between SW2/SW3 and the amp load switch. Label under each pad.
+TP_X0, TP_Y0, TP_DX, TP_DY, TP_COLS = 127.5, 129.8, 3.0, 3.4, 5
 for i, (ref, _net) in enumerate(design.TESTPOINTS):
-    PLACEMENT[ref] = (118.0 + 3.0 * i, 140.0 + 5.0 * (i % 2), 0, "B")
+    PLACEMENT[ref] = (TP_X0 + TP_DX * (i % TP_COLS), TP_Y0 + TP_DY * (i // TP_COLS), 0, "F")
 
 
 def mm(v):
@@ -297,7 +299,12 @@ def add_fixed_tracks(board):
     add_track(board, "/+5V_AMP", west, north, 0.6)
 
 
-def add_text(board, text, x, y, layer, size=1.0):
+SILK_MIN_WIDTH_MM = 0.15  # JLCPCB's minimum silkscreen line; KiCad's libraries use 0.12
+
+
+def add_text(board, text, x, y, layer, size=1.0, hjust=None, vjust=None):
+    """Board silkscreen text, with a no-via keepout under it so the autorouter
+    can't put a hole through the label (check_dfm.py enforces it)."""
     t = pcbnew.PCB_TEXT(board)
     t.SetText(text)
     t.SetPosition(pt(x, y))
@@ -306,7 +313,50 @@ def add_text(board, text, x, y, layer, size=1.0):
     t.SetTextThickness(mm(0.15))
     if layer == pcbnew.B_SilkS:
         t.SetMirrored(True)
+    if hjust is not None:
+        t.SetHorizJustify(hjust)
+    if vjust is not None:
+        t.SetVertJustify(vjust)
     board.Add(t)
+    bb = t.GetBoundingBox()
+    m = mm(0.2)
+    z = pcbnew.ZONE(board)
+    z.SetIsRuleArea(True)
+    z.SetDoNotAllowVias(True)
+    z.SetDoNotAllowTracks(False)
+    z.SetDoNotAllowPads(False)
+    z.SetDoNotAllowZoneFills(False)
+    z.SetDoNotAllowFootprints(False)
+    z.SetLayerSet(pcbnew.LSET.AllCuMask())
+    z.SetZoneName(f"no vias under text: {text.splitlines()[0][:24]}")
+    o = z.Outline()
+    o.NewOutline()
+    for cx, cy in ((bb.GetLeft() - m, bb.GetTop() - m), (bb.GetRight() + m, bb.GetTop() - m),
+                   (bb.GetRight() + m, bb.GetBottom() + m), (bb.GetLeft() - m, bb.GetBottom() + m)):
+        o.Append(int(cx), int(cy))
+    board.Add(z)
+
+
+def widen_thin_silk(board):
+    """Raise library footprint silkscreen strokes to SILK_MIN_WIDTH_MM."""
+    w = mm(SILK_MIN_WIDTH_MM)
+    n = 0
+    for fp in board.GetFootprints():
+        for g in fp.GraphicalItems():
+            if g.GetLayer() not in (pcbnew.F_SilkS, pcbnew.B_SilkS):
+                continue
+            if isinstance(g, pcbnew.PCB_TEXT):
+                if g.GetTextThickness() < w:
+                    g.SetTextThickness(w)
+                    n += 1
+            elif 0 < g.GetWidth() < w:
+                g.SetWidth(w)
+                n += 1
+        for t in (fp.Reference(), fp.Value()):
+            if t.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS) and t.GetTextThickness() < w:
+                t.SetTextThickness(w)
+                n += 1
+    return n
 
 
 def main():
@@ -387,7 +437,10 @@ def main():
     # router must give every GND pad its own via to the In1 plane.
 
     add_text(board, "SOUNDBOARD REV C 2026-11", 118.0, 158.3, pcbnew.F_SilkS, 0.9)
-    add_text(board, "TEST PADS - NOT BENCH VALIDATED", 140.0, 136.0, pcbnew.B_SilkS, 0.8)
+    add_text(board, "REV C - NOT BENCH VALIDATED", 140.0, 136.0, pcbnew.B_SilkS, 0.8)
+    # Owner's text (added by hand in KiCad, 2026-11-29): left/bottom anchored.
+    add_text(board, "Made on Earth by \nhumans... and AI.", 164.5, 131.5, pcbnew.F_SilkS, 1.0,
+             hjust=pcbnew.GR_TEXT_H_ALIGN_LEFT, vjust=pcbnew.GR_TEXT_V_ALIGN_BOTTOM)
     add_text(board, "SPK: BTL - NO PIN IS GND", 166.0, 158.6, pcbnew.F_SilkS, 0.8)
     add_text(board, "J5 LAMP", 142.9, 158.6, pcbnew.F_SilkS, 0.8)
     add_text(board, "+", 148.0, 158.6, pcbnew.F_SilkS, 0.8)   # J5 pin 1
@@ -397,13 +450,14 @@ def main():
     add_text(board, "3V3", 139.0, 150.6, pcbnew.F_SilkS, 0.8)   # R26 (DNP)
     add_text(board, "FIT 1", 141.9, 149.1, pcbnew.F_SilkS, 0.8)
     add_text(board, "LAMP: R25=5V OR R26=3V3, NOT BOTH", 140.0, 157.5, pcbnew.B_SilkS, 0.8)
-    # Test-pad names on the bottom silkscreen (above the upper row, below the lower row).
-    for i, (ref, net) in enumerate(design.TESTPOINTS):
+    # Test-pad names on the front silkscreen, under each pad.
+    for ref, net in design.TESTPOINTS:
         x, y, _r, _s = PLACEMENT[ref]
-        add_text(board, TP_LABELS.get(net, net), x, y - 1.6 if i % 2 == 0 else y + 1.6, pcbnew.B_SilkS, 0.8)
+        add_text(board, TP_LABELS.get(net, net), x, y + 1.45, pcbnew.F_SilkS, 0.8)
     add_fixed_tracks(board)
     add_ldo_heat_vias(board)
     print(f"widened {widen_small_holes(board)} thermal-via pads to {MIN_DRILL_MM} mm drill")
+    print(f"widened {widen_thin_silk(board)} silkscreen strokes to {SILK_MIN_WIDTH_MM} mm")
 
     board.Save(OUT)
     # pcbnew rewrites the .kicad_pro of the board it loaded; restore the

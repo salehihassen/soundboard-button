@@ -77,8 +77,22 @@
           name = "soundboard-ci";
           packages = [ pkgs.kicad-small pkgs.python3 ];
           shellHook = ''
+            # pcbnew bindings for scripts/check_dfm.py (built against this python3).
+            export PYTHONPATH=${pkgs.kicad-small.base}/lib/${pkgs.python3.libPrefix}/site-packages
             export KICAD10_FOOTPRINT_DIR=${pkgs.kicad-small.passthru.libraries.footprints}/share/kicad/footprints
             export KICAD10_SYMBOL_DIR=${pkgs.kicad-small.passthru.libraries.symbols}/share/kicad/symbols
+          '';
+        };
+
+        # CI previews (schematic PDF, 2D layout and 3D renders): the ci shell plus
+        # the 3D model library (~407 MiB cached) and rsvg-convert for SVG -> PNG.
+        ci-render = pkgs.mkShell {
+          name = "soundboard-ci-render";
+          packages = [ pkgs.kicad-small pkgs.librsvg ];
+          shellHook = ''
+            export KICAD10_FOOTPRINT_DIR=${pkgs.kicad-small.passthru.libraries.footprints}/share/kicad/footprints
+            export KICAD10_SYMBOL_DIR=${pkgs.kicad-small.passthru.libraries.symbols}/share/kicad/symbols
+            export KICAD10_3DMODEL_DIR=${pkgs.kicad-small.passthru.libraries.packages3d}/share/kicad/3dmodels
           '';
         };
 
