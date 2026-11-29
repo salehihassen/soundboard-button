@@ -39,6 +39,7 @@ cd firmware && idf.py set-target esp32s3 build      # flash: idf.py -p /dev/ttyA
 | `docs/ORDERING.md` | JLCPCB (Global Direct, bare PCB) order plan, supplier split, **Christmas schedule risk** |
 | `docs/BRINGUP.md` | Physical bring-up checklist and acceptance matrix (human gate) |
 | `docs/REVIEW_BRIEF.md` | Brief for an independent AI or human review |
+| `docs/TODO.md` | Planned work: **Rev D** (Wi-Fi/BLE, GPIO changes, in-stock buck for the 3V3 rail) |
 
 ## Safety notes
 
