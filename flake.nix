@@ -70,6 +70,18 @@
           shellHook = edaEnv;
         };
 
+        # Mechanical CAD. Python wheels are installed in enclosure/.venv.
+        cad = pkgs.mkShell {
+          name = "soundboard-cad";
+          packages = with pkgs; [ python312 uv prusa-slicer ];
+          shellHook = ''
+            export LD_LIBRARY_PATH=${pkgs.lib.makeLibraryPath (with pkgs; [
+              stdenv.cc.cc.lib expat zlib libglvnd libx11
+            ])}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+            export SOUNDBOARD_PRUSA_PROFILES=${pkgs.prusa-slicer}/share/PrusaSlicer/profiles/PrusaResearch.ini
+          '';
+        };
+
         # Host-side firmware unit tests only.
         test = pkgs.mkShell {
           name = "soundboard-test";

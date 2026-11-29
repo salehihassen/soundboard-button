@@ -1,0 +1,66 @@
+# Dimensions in mm. Choose a button preset and override measured dimensions here.
+[case]
+width = 110
+depth = 110
+corner_radius = 8
+minimum_height = 70
+seam_z = 19.2
+wall = 2.6
+floor = 4.0
+board_bottom_z = 9.3
+board_back_y = 37
+fit_clearance = 0.25               # each side of the base locating lip
+color = "Grey"
+feet_diameter = 9.5
+feet_recess = 0.8
+
+[button]
+preset = "dome60"
+# hole_diameter = 28.6
+# panel_thickness = 2.8
+# below_panel = 52.5              # from outside top to lowest installed hardware
+# mechanism_diameter = 46        # maximum width including nut and wired tabs
+key_width = 0                     # set both from the actual anti-turn key
+key_depth = 0
+key_angle = 180                   # degrees from +X toward +Y
+
+[button.presets.dome60]
+cap_diameter = 60
+hole_diameter = 28.6
+panel_thickness = 2.8
+below_panel = 52.5
+mechanism_diameter = 46
+
+[button.presets.arcade24]
+cap_diameter = 27
+hole_diameter = 24.4
+panel_thickness = 2.8
+below_panel = 35
+mechanism_diameter = 32
+
+[button.presets.arcade30]
+cap_diameter = 33
+hole_diameter = 30.4
+panel_thickness = 2.8
+below_panel = 38.1
+mechanism_diameter = 38
+
+[speaker]
+diameter = 40
+depth = 20                        # flange face to back of magnet
+flange_thickness = 2.8            # gasket sits in front of this flange
+basket_at_flange = 35.4
+gasket_thickness = 0.8            # compressed thickness
+gasket_inner = 35
+radial_clearance = 0.25
+
+[fasteners]
+pcb_mount = "insert"               # insert, self_tap_m25, or self_tap_m3
+insert_pilot = 4.1                 # M3 × 4 mm insert, Ø4.6 mm outer body
+insert_length = 4.0
+self_tap_m25_pilot = 2.1
+self_tap_m3_pilot = 2.5
+
+[light_pipe]
+enabled = false                   # print the optional rod in clear PLA separately
+diameter = 3.0

@@ -1,0 +1,170 @@
+{
+  "case_assembled_height_mm": 70.245,
+  "nominal_shell_wall_height_mm": 51.045,
+  "pcb_width_depth_mm": [
+    80.00000000000499,
+    60.00000000005498
+  ],
+  "pcb_mount_holes_relative_mm": [
+    [
+      4.000000000004988,
+      4.000000000054982,
+      3.2
+    ],
+    [
+      76.00000000000497,
+      4.000000000054982,
+      3.2
+    ],
+    [
+      4.000000000004988,
+      56.00000000005498,
+      3.2
+    ],
+    [
+      76.00000000000497,
+      56.00000000005498,
+      3.2
+    ]
+  ],
+  "pcb_model_height_above_underside_mm": 6.445,
+  "pcb_component_height_above_mount_plane_mm": 4.85,
+  "clearance_below_pins_mm": 3.495,
+  "button_bottom_to_highest_pcb_mm": 2.0,
+  "button_to_speaker_envelope_mm": 8.6,
+  "minimum_antenna_to_added_metal_mm": 22.268,
+  "per_part_pcb_intersection": {
+    "base-tray": {
+      "released_step_mm3": 0,
+      "j1_drawing_mm3": 0
+    },
+    "top-shell": {
+      "released_step_mm3": 0,
+      "j1_drawing_mm3": 0.0
+    },
+    "speaker-clamp": {
+      "released_step_mm3": 0,
+      "j1_drawing_mm3": 0.0
+    },
+    "optional-d2-light-pipe": {
+      "released_step_mm3": 0,
+      "j1_drawing_mm3": 0.0
+    },
+    "optional-base-tray": {
+      "released_step_mm3": 0,
+      "j1_drawing_mm3": 0
+    }
+  },
+  "port_alignment": {
+    "USB-C": {
+      "center_y_z_mm": [
+        16.0,
+        12.5
+      ],
+      "offset_y_z_mm": [
+        0.0,
+        0.0
+      ],
+      "minimum_width_height_mm": [
+        12.5,
+        7.0
+      ]
+    },
+    "microSD": {
+      "center_y_z_mm": [
+        19.575,
+        11.885
+      ],
+      "offset_y_z_mm": [
+        0.0,
+        0.0
+      ],
+      "minimum_width_height_mm": [
+        12.4,
+        2.0
+      ]
+    }
+  },
+  "sd_card_tail_x_mm": {
+    "pressed": 39.425,
+    "locked": 40.225,
+    "ejected": 44.225
+  },
+  "jst_mating_room_mm_at_each_x": {
+    "-11.0": 12,
+    "9.0": 12,
+    "27.0": 12
+  },
+  "print_meshes": {
+    "base-tray.stl": {
+      "sha256": "cdc4a497cbb4a43b12bf5c012c071fdc5457b4ee938e7a2ac28dcc6eb4cf405a",
+      "size_mm": [
+        110.0,
+        110.0,
+        21.8
+      ],
+      "watertight_solids": 1,
+      "largest_projected_steep_patch_mm": 9.5
+    },
+    "button-test-coupon.stl": {
+      "sha256": "b6f1f1149f22e266e8e197d838afe1d22e4eb36f9c44a273cbf1902c82191e16",
+      "size_mm": [
+        48.0,
+        48.0,
+        2.8
+      ],
+      "watertight_solids": 1,
+      "largest_projected_steep_patch_mm": 0
+    },
+    "d2-light-pipe.stl": {
+      "sha256": "ec5800a9ea7542e3964790fbd82766137f9cffa6c085edd22fdf6c9b38111912",
+      "size_mm": [
+        5.6,
+        5.6,
+        46.9
+      ],
+      "watertight_solids": 1,
+      "largest_projected_steep_patch_mm": 0
+    },
+    "mk4-single-set.stl": {
+      "sha256": "801becc84eb26d687abe1e1e58cb073ae9987b88bac616400964e1478886a008",
+      "size_mm": [
+        228.0,
+        166.0,
+        51.045
+      ],
+      "watertight_solids": 4,
+      "largest_projected_steep_patch_mm": 9.5
+    },
+    "speaker-clamp.stl": {
+      "sha256": "4934ba5c183a1cb4925774f3ec896019bb851f01227606512da7dbc05ef6bc4f",
+      "size_mm": [
+        59.998,
+        43.989,
+        4.0
+      ],
+      "watertight_solids": 1,
+      "largest_projected_steep_patch_mm": 0
+    },
+    "top-shell.stl": {
+      "sha256": "a48abdad68576ffd85de49098453c933867efe6fe47ce4e9a64b9b6dab8561ef",
+      "size_mm": [
+        110.0,
+        110.0,
+        51.045
+      ],
+      "watertight_solids": 1,
+      "largest_projected_steep_patch_mm": 0
+    }
+  },
+  "wall_thickness_samples_mm": {
+    "shell_side": 2.6,
+    "shell_back": 2.6,
+    "shell_front": 2.6,
+    "button_panel": 2.8,
+    "tray_floor": 4.0,
+    "locating_lip": 2.2,
+    "usb_pocket": 2.6,
+    "sd_pocket": 2.6
+  }
+}

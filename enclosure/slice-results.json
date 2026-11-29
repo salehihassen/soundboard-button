@@ -1,0 +1,59 @@
+{
+  "slicer": "PrusaSlicer-2.9.7+UNKNOWN based on Slic3r (with GUI support)",
+  "profiles": {
+    "printer": "Original Prusa MK4 0.4 nozzle",
+    "print": "0.20mm QUALITY @MK4 0.4",
+    "filament": "Prusament PLA @PG"
+  },
+  "layer_mm": 0.2,
+  "infill_percent": 18,
+  "perimeters": 3,
+  "jobs": {
+    "mk4-single-set": {
+      "grams": 164.24,
+      "time": "11h 55m 46s",
+      "cost_usd": 8.21,
+      "support_extrusions": false,
+      "messages": [
+        "[warning] Detected missing Voronoi vertex, input polygons will be rotated back and forth."
+      ]
+    },
+    "top-shell": {
+      "grams": 96.49,
+      "time": "6h 56m 28s",
+      "cost_usd": 4.82,
+      "support_extrusions": false,
+      "messages": [
+        "[warning] Detected missing Voronoi vertex, input polygons will be rotated back and forth."
+      ]
+    },
+    "base-tray": {
+      "grams": 61.32,
+      "time": "4h 28m 17s",
+      "cost_usd": 3.07,
+      "support_extrusions": false,
+      "messages": []
+    },
+    "speaker-clamp": {
+      "grams": 2.66,
+      "time": "14m 21s",
+      "cost_usd": 0.13,
+      "support_extrusions": false,
+      "messages": []
+    },
+    "button-test-coupon": {
+      "grams": 3.35,
+      "time": "14m 16s",
+      "cost_usd": 0.17,
+      "support_extrusions": false,
+      "messages": []
+    },
+    "d2-light-pipe": {
+      "grams": 0.48,
+      "time": "5m 30s",
+      "cost_usd": 0.02,
+      "support_extrusions": false,
+      "messages": []
+    }
+  }
+}
