@@ -10,6 +10,16 @@ SCH=hardware/soundboard.kicad_sch
 PCB=hardware/soundboard.kicad_pcb
 mkdir -p build reports
 
+# Private KiCad config with the stock library tables. A fresh machine (e.g. a CI runner)
+# has no global sym/fp-lib-table, and ERC then flags every symbol as "library not
+# configured". This also keeps the result independent of your own KiCad settings.
+KICAD_CONFIG_HOME="$PWD/build/kicad-config"
+export KICAD_CONFIG_HOME
+cfg="$KICAD_CONFIG_HOME/$(kicad-cli version | cut -d. -f1,2)"
+mkdir -p "$cfg"
+cp "$(dirname "$KICAD10_SYMBOL_DIR")/template/sym-lib-table" "$cfg/"
+cp "$(dirname "$KICAD10_FOOTPRINT_DIR")/template/fp-lib-table" "$cfg/"
+
 echo "== ERC"
 kicad-cli sch erc --exit-code-violations -o reports/erc.rpt "$SCH"
 
