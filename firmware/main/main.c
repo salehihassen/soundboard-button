@@ -5,7 +5,8 @@
  *                                                                  | card mount/scan/unmount
  *                                                                  | fread -> esp_audio_codec MP3
  *                                                                  | downmix/upsample/gain -> I2S
- *   led task (10 ms) renders the pattern chosen by the player.
+ *   led task (10 ms) renders the pattern chosen by the player, and the
+ *   arcade button lamp (on while playing).
  *
  * No Wi-Fi/BT/802.15.4 is initialised; the radio components are not linked.
  */
@@ -15,6 +16,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "input.h"
+#include "lamp.h"
 #include "led.h"
 #include "player.h"
 #include "power_sense.h"
@@ -35,6 +37,7 @@ static void check(esp_err_t err, const char *what)
 void app_main(void)
 {
     ESP_ERROR_CHECK(board_init()); /* amp held off + muted from here on */
+    check(lamp_init(), "lamp");
     check(led_start(), "led");
     check(audio_out_init(), "i2s");    /* clocks run with zeros while muted */
     check(power_sense_init(), "cc sense");

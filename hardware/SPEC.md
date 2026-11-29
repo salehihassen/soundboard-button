@@ -11,6 +11,9 @@ USB-C (J1) ─ VBUS ─┬─ TVS D1, 100n C19, ESD U5 (D+/D-)
                                          └─ TPS22917 load switch U4 (GPIO15) ─ +5V_AMP ─ MAX98357A U2 ─ FB1/FB2 ─ J3 speaker
 CC1/CC2 ─ 5.1k Rd (R1/R2) to GND, plus 10k (R3/R4) to ADC GPIO1/GPIO2 for source-current detection
 Button: J4 (offboard) ─ 1k ─ GPIO8, with 10k pull-up. SW1 is an onboard button in parallel. PESD D3 protects the line.
+Lamp:   +5V ─ R25 (0R) ─┐                              (fit R25 OR R26, never both)
+        +3V3 ─ R26 (DNP) ┴ LAMP_V ─ F2 200mA PTC ─ R27 (0R) ─ J5.1 ─ bulb ─ J5.2 ─ Q1 AO3400A drain (D4 clamp) ─ GND
+        GPIO16 ─ R23 100R ─ Q1 gate, R24 100k to GND
 ```
 
 The pin map is in `hardware/pinmap.json`, which is the single source of truth. The schematic
@@ -31,6 +34,7 @@ it, and record that in `reports/DECISIONS.md`.
 | ESP32-S3 (radios off, 240 MHz) + PSRAM | 3V3 | 60 mA | 120 mA | Espressif datasheet ranges, no RF |
 | microSD read | 3V3 | 30 mA | 100 mA (+ insertion inrush) | SD spec class. Card dependent |
 | LED | 3V3 | 1.3 mA | 1.3 mA | (3.3-2.0)/1k |
+| Button lamp (5 V bulb, R25) | 5V | 0 idle | ~20 mA typical, 200 mA max (F2 hold) | bulb dependent; measure in BRINGUP 5b |
 | 3V3 total from 5V (85 % buck) | 5V | ~70 mA | ~165 mA | |
 | MAX98357A at the firmware volume cap | 5V_AMP | see below | | |
 
@@ -66,6 +70,22 @@ GPIO7 floats during reset, and R15 (1 kΩ) limits current if the sequence is vio
 | SD | Hirose DM3AT push-push with detect, SPI mode | 10k pull-ups on CMD/DAT0-3 (DAT1/DAT2 unused but pulled up). 33 Ω on CLK. SRV05-4 ESD array. |
 | USB ESD | USBLC6-2SC6 on D+/D- | CC lines are unprotected (accepted Rev 1 risk, see DECISIONS). |
 | VBUS | SMF5.0A TVS + 1.5 A PTC | SMF5.0A clamps around 9.2 V at Ipp, above the 6 V abs max of U2/U4, so it covers ESD and short transients only. Don't use with non-compliant >5 V supplies. |
+
+## Arcade button lamp
+
+J5 (JST-PH 2-pin, bottom edge between SW1 and J3) powers the lamp of a lit arcade button.
+The lamp is switched on its low side, so pin 1 is always at the supply and pin 2 is pulled to ground when it's on.
+
+| Item | Default | Options |
+|---|---|---|
+| Supply (LAMP_V) | **R25 0R fitted: +5 V** | Move the 0R to R26 for **+3.3 V**. Never fit both: that shorts the 5 V and 3.3 V rails. This is printed on the back silkscreen. |
+| Current limit | **R27 0R** (0805): for bulbs with a built-in resistor (the usual "5V" arcade lamp) | Bare LED: R27 = (V_supply − V_f) / I. Over-bright bulb: raise R27 or lower `SB_LAMP_MAX_PERCENT`. |
+| Switch | Q1 AO3400A, Vgs = 3.3 V, Rds(on) < 48 mΩ at 2.5 V | 5.7 A rating, far above any lamp |
+| Protection | F2 PTC 200 mA hold / 500 mA trip. A short on the lamp leads trips F2, not the main fuse F1, so the board keeps running. D4 (SMF5.0A) clamps ESD and transients on the switched lead. | |
+| Reset state | R24 holds Q1 off while GPIO16 floats | |
+
+"12 V" arcade bulbs barely light on 5 V. Buy the 5 V version, or replace the bulb with a 5 V T10/194 LED.
+Drawing the lamp from 3.3 V adds load to the 3.3 V supply (U3). F2 limits that to 200 mA, which is within U3's 2 A rating.
 
 ## Stackup and rules
 

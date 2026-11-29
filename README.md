@@ -1,7 +1,8 @@
 # Soundboard button
 
 A USB-powered button that plays MP3s from a microSD card. A **short press** plays a random
-file from `/sounds`. **Holding for 500 ms** plays `/favorite.mp3` once.
+file from `/sounds`. **Holding for 500 ms** plays `/favorite.mp3` once. A lit arcade button's
+lamp (J5) lights while a sound plays and fades out afterwards.
 ESP32-S3-WROOM-1 + MAX98357A I2S amplifier + microSD (SPI) on a 4-layer, 80×60 mm board.
 
 > **Status: fabrication candidate. Not bench validated.** See [reports/STATUS.md](reports/STATUS.md).
@@ -43,4 +44,5 @@ cd firmware && idf.py set-target esp32s3 build      # flash: idf.py -p /dev/ttyA
 
 - The speaker output is bridge-tied. Neither terminal is ground. Never attach a grounded scope clip.
 - Insert or remove the SD card with power off (hot-swap isn't claimed).
+- Button lamp supply: fit **either** R25 (5 V) **or** R26 (3.3 V), never both (that shorts the rails).
 - Nothing has been ordered or flashed. Physical validation is a human step.

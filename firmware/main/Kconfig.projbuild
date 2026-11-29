@@ -69,4 +69,62 @@ menu "Soundboard"
         range 0 5000
         default 250
 
+    menu "Arcade button lamp (J5)"
+
+        config SB_LAMP_ENABLE
+            bool "Drive the button lamp on BTN_LED (GPIO16)"
+            default y
+            help
+                PWM through Q1 to the lamp on J5. The lamp supply is chosen
+                in hardware (R25 = 5 V, R26 = 3.3 V) and R27 can limit
+                current; these settings only shape brightness and timing.
+
+        config SB_LAMP_MAX_PERCENT
+            int "Brightness while playing (%)"
+            depends on SB_LAMP_ENABLE
+            range 1 100
+            default 100
+            help
+                Perceived brightness; PWM duty follows a gamma-2 curve, so
+                50 % here is 25 % duty (and roughly 25 % of the lamp current).
+                Lower it for over-bright bulbs instead of changing R27.
+
+        config SB_LAMP_IDLE_PERCENT
+            int "Brightness when idle (%)"
+            depends on SB_LAMP_ENABLE
+            range 0 100
+            default 0
+            help
+                0 = lamp off between sounds. A low value (e.g. 10) gives a
+                dim "I'm alive" glow. Clamped to the playing brightness.
+
+        config SB_LAMP_FADE_IN_MS
+            int "Fade-in time when a sound starts (ms)"
+            depends on SB_LAMP_ENABLE
+            range 0 5000
+            default 30
+
+        config SB_LAMP_FADE_OUT_MS
+            int "Fade-out time when a sound ends (ms)"
+            depends on SB_LAMP_ENABLE
+            range 0 5000
+            default 400
+
+        config SB_LAMP_READY_PULSE_MS
+            int "Flash when the card is ready (ms, 0 = off)"
+            range 0 2000
+            default 150 if SB_LAMP_ENABLE
+            default 0
+
+        config SB_LAMP_PWM_HZ
+            int "PWM frequency (Hz)"
+            depends on SB_LAMP_ENABLE
+            range 100 20000
+            default 5000
+            help
+                Above the visible flicker range. Some bulbs with internal
+                driver ICs dim poorly with PWM; use 100 % / 0 % then.
+
+    endmenu
+
 endmenu

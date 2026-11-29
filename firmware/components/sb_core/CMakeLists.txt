@@ -5,6 +5,7 @@ set(SB_CORE_SRCS
     src/sb_random.c
     src/sb_index.c
     src/sb_led.c
+    src/sb_lamp.c
     src/sb_power.c
     src/sb_audio.c
     src/sb_controller.c

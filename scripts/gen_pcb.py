@@ -86,8 +86,16 @@ PLACEMENT = {
     "D3": (134.5, 150.0, 90, "F"),
     "R19": (134.5, 145.0, 0, "F"), "R20": (138.0, 141.5, 90, "F"),
     "C18": (138.0, 145.5, 90, "F"),
-    "SW1": (141.0, 154.5, 0, "F"),
+    "SW1": (139.5, 154.5, 0, "F"),
     "R21": (129.5, 141.0, 0, "F"), "D2": (129.5, 143.5, 0, "F"),
+
+    # Arcade button lamp, between SW1 and the amplifier; J5 beside J4/SW1 on the bottom edge
+    "J5": (148.0, 151.0, 0, "F"),
+    "R23": (142.6, 143.8, 0, "F"), "R24": (142.6, 145.4, 0, "F"),
+    "Q1": (146.8, 144.4, 0, "F"),
+    "D4": (147.0, 148.0, 0, "F"),
+    "R25": (142.6, 147.4, 0, "F"), "R26": (142.6, 148.9, 0, "F"),
+    "F2": (144.4, 152.0, 90, "F"), "R27": (144.4, 155.6, 90, "F"),
 
     # Mounting holes
     "H1": (104.0, 104.0, 0, "F"), "H2": (176.0, 104.0, 0, "F"),
@@ -259,15 +267,16 @@ def main():
             n = pin_net.get((ref, pad.GetNumber()))
             if n:
                 pad.SetNet(netinfo[n])
-            if pad.GetNumber() == "SH":
-                # Connector shells: solid zone connection (mechanical + ESD path).
+            if pad.GetNumber() == "SH" or (ref in ("J3", "J4", "J5") and n == "GND"):
+                # Connector shells and off-board wire GND pins: solid zone connection
+                # (mechanical + ESD path; routed tracks can't starve their thermal spokes).
                 pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
         refobj = fp.Reference()
         refobj.SetTextSize(pcbnew.VECTOR2I(mm(0.8), mm(0.8)))
         refobj.SetTextThickness(mm(0.12))
         # Dense passives/test pads: designators go on the fab (assembly) layer
         # instead of silkscreen, so silk never lands on pads.
-        if ref[:1] in ("R", "C", "H") or ref.startswith(("FB", "TP", "D")) or ref == "U3":
+        if ref[:1] in ("R", "C", "H", "Q") or ref.startswith(("FB", "TP", "D")) or ref in ("U3", "F2", "J5"):
             refobj.SetLayer(pcbnew.B_Fab if side == "B" else pcbnew.F_Fab)
 
     add_outline(board)
@@ -280,7 +289,9 @@ def main():
 
     add_text(board, "SOUNDBOARD REV1 2026-11", 118.0, 158.3, pcbnew.F_SilkS, 0.9)
     add_text(board, "TEST PADS - NOT BENCH VALIDATED", 140.0, 136.0, pcbnew.B_SilkS, 0.8)
-    add_text(board, "SPK: BTL - NO PIN IS GND", 150.0, 157.0, pcbnew.F_SilkS, 0.8)
+    add_text(board, "SPK: BTL - NO PIN IS GND", 166.0, 158.6, pcbnew.F_SilkS, 0.8)
+    add_text(board, "J5 LAMP +-", 149.0, 158.6, pcbnew.F_SilkS, 0.8)
+    add_text(board, "LAMP: R25=5V OR R26=3V3, NOT BOTH", 140.0, 157.5, pcbnew.B_SilkS, 0.8)
 
     board.Save(OUT)
     # pcbnew rewrites the .kicad_pro of the board it loaded; restore the

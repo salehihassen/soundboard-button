@@ -30,12 +30,14 @@ firmware/
 │   ├── storage.c/.h            SPI SD mount (read-only use), FatFs directory scan
 │   ├── audio_out.c/.h          I2S std driver to the MAX98357A
 │   ├── power_sense.c/.h        CC1/CC2 ADC -> volume cap
-│   └── led.c/.h                LED pattern task
+│   ├── led.c/.h                LED pattern task (also renders the button lamp)
+│   └── lamp.c/.h               arcade button lamp: LEDC PWM on GPIO16
 └── components/sb_core/         portable C: no ESP-IDF includes, also compiled by tests/
     ├── sb_gesture      debounce + short/long recognition
     ├── sb_random       uniform pick, no immediate repeat, injected RNG
     ├── sb_index        bounded *.mp3 index and filename filter
     ├── sb_led          LED pattern definitions
+    ├── sb_lamp         button lamp fades (perceived level -> gamma-2 PWM duty)
     ├── sb_power        USB Type-C CC thresholds -> source class -> volume cap
     ├── sb_audio        sample-rate plan, x2/x4 upsampler, downmix, gain, decode guard
     └── sb_controller   request slot + gesture/card/index -> action decision
@@ -199,6 +201,30 @@ On/off times in ms. Error codes are N blinks (200 on / 200 off), then a
 The definitions live in `components/sb_core/src/sb_led.c` and unit tests
 check them.
 
+## Arcade button lamp (J5)
+
+The lamp in a lit arcade button lights while a sound plays and fades out
+after it ends. A new press during the fade-out starts from the current
+brightness, so the lamp never flickers. When the card has been indexed, the
+lamp gives one short flash ("ready"). The status LED codes above are
+unchanged. Errors show only on the status LED.
+
+Settings are under `idf.py menuconfig` → Soundboard → Arcade button lamp:
+
+| Setting | Default | Use |
+|---|---|---|
+| `SB_LAMP_MAX_PERCENT` | 100 | brightness while playing; lower it to tame an over-bright bulb without changing parts |
+| `SB_LAMP_IDLE_PERCENT` | 0 | 0 = off between sounds; ~10 = dim glow when idle |
+| `SB_LAMP_FADE_IN_MS` / `SB_LAMP_FADE_OUT_MS` | 30 / 400 | fade times |
+| `SB_LAMP_READY_PULSE_MS` | 150 | "card ready" flash, 0 = off |
+| `SB_LAMP_PWM_HZ` | 5000 | PWM frequency. If a bulb with its own driver chip dims badly, set brightness to 100 % so the lamp is only ever fully on or off |
+| `SB_LAMP_ENABLE` | y | disable to leave GPIO16 unused |
+
+Brightness is perceived brightness. The PWM duty follows a gamma-2 curve, so
+50 % brightness means 25 % duty, which is also about 25 % of the lamp current.
+The lamp's voltage and series resistor are set in hardware; see
+`hardware/SPEC.md` → "Arcade button lamp".
+
 ## Card layout
 
 FAT32 (microSD/SDHC). exFAT is not supported.
@@ -297,6 +323,7 @@ GPIO0/3/45/46 straps.
 | — | GND | microSD **GND** | |
 | BUTTON | GPIO8 | push button to GND | internal pull-up enabled; optional 10 kΩ to 3V3 and 100 nF to GND for long leads |
 | LED | GPIO9 | 330 Ω → LED anode, cathode → GND | active high. The onboard RGB LED is not used |
+| BTN_LED | GPIO16 | 100 Ω → gate of a logic-level N-MOSFET (e.g. AO3400A); 100 kΩ gate→GND; lamp between 5V and drain | optional button lamp. Never drive a lamp straight from the GPIO |
 | CC1_SENSE / CC2_SENSE | GPIO1 / GPIO2 | — | not wired on Rev 0 (the DevKitC-1 doesn't expose CC); the rev0 overlay fixes the power class to *default* |
 | USB_DN / USB_DP | GPIO19 / GPIO20 | DevKitC "USB" connector | flashing + console (`/dev/ttyACM0`) |
 

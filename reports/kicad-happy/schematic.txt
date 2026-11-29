@@ -21,7 +21,7 @@
       Rec: Increase VBUS bulk capacitance at J1 to >=1uF (USB 2.0).
 
 --- verification ---
-  [8] WARNING DS-002: No datasheets directory found (57/57 parts have MPNs). Sync datasheets before making pin-level claims.
+  [8] WARNING DS-002: No datasheets directory found (65/65 parts have MPNs). Sync datasheets before making pin-level claims.
       Rec: Run datasheet sync via the digikey / mouser / lcsc / element14 skill (which one depends on the user's distributor access and API credentials). A ./datasheets/ directory with PDFs and a manifest.json enables pin-level verification in the next analyzer run.
 
 Total: 8 (3 errors, 5 warnings)

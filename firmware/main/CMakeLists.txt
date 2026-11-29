@@ -4,6 +4,7 @@ idf_component_register(
         "board.c"
         "input.c"
         "led.c"
+        "lamp.c"
         "audio_out.c"
         "power_sense.c"
         "storage.c"
@@ -13,6 +14,7 @@ idf_component_register(
         sb_core
         esp_driver_gpio
         esp_driver_i2s
+        esp_driver_ledc
         esp_driver_sdspi
         esp_driver_spi
         esp_adc

@@ -39,7 +39,7 @@ an untested board arriving in time. If the Rev 1 PCB works, the Rev 0 parts beco
 
 ## Component availability (LCSC snapshot 2026-11-28, `reports/stock.csv`)
 
-The parts cost is about $12.70 per board at qty-5 LCSC prices, excluding PCB, speaker, button and SD card.
+The parts cost is about $12.90 per board at qty-5 LCSC prices, excluding PCB, speaker, button and SD card.
 
 | Part | Status | Action |
 |---|---|---|
@@ -48,6 +48,7 @@ The parts cost is about $12.70 per board at qty-5 LCSC prices, excluding PCB, sp
 | PTS810 tact switches (SW1-3) | LCSC 857 in stock | fine |
 | ESP32-S3-WROOM-1-N8R8 | LCSC ~10k | fine |
 | PESD3V3S1UL (D3), 1206L150THYR (F1) | Not listed at LCSC | DigiKey/Mouser (both standard parts) |
+| Lamp parts: AO3400A (Q1), JK-SMD0805-020-30V (F2), 0805 0R (R27) | LCSC in stock (hundreds of thousands) | fine |
 | Everything else | LCSC in stock (thousands) | fine |
 
 Suggested split: **DigiKey or Mouser** for U3, D3, F1 (plus spares). **LCSC** for everything
@@ -59,8 +60,11 @@ else (the lcsc column in `manufacturing/soundboard-bom.csv`). Order 2-3 spares o
 Exact SKUs haven't been chosen. Check that each one fits the board's specs:
 
 - Speaker: 4 Ω, 3 W or more, wired leads (e.g. a 40-77 mm full-range driver). Crimp or solder a **JST-PH 2-pin** lead.
-- Big momentary button: normally-open (an arcade button works). 2-wire lead to **JST-PH 2-pin**.
-- JST-PH 2-pin pigtails (2.0 mm pitch, not JST-XH).
+- Big momentary button: a lit arcade button, **5 V lamp version** (a "12 V" bulb barely lights on 5 V).
+  The microswitch's **COM + NO** tabs go to J4 (button). The lamp's two tabs go to J5 (lamp: pin 1 +, pin 2 −).
+  Most microswitches take 4.8 mm (.187") female spade terminals; some take 2.8 mm. Check yours.
+  For bare LEDs or odd bulbs, see `hardware/SPEC.md` → "Arcade button lamp" (R25/R26 supply select, R27 limit).
+- JST-PH 2-pin pigtails (2.0 mm pitch, not JST-XH): **3 per board** (speaker, button, lamp).
 - microSD cards: 8-32 GB, FAT32. Format them with the SD Association formatter.
 - USB-C power: a 5 V adapter that advertises 1.5 A or 3 A gets a higher volume cap. A PC port gets the default cap.
 - Enclosure: not designed yet. Keep metal and the speaker magnet 15 mm or more from the antenna edge.
@@ -73,7 +77,7 @@ Exact SKUs haven't been chosen. Check that each one fits the board's specs:
   - **J1 USB-C (16 pins, fine pitch) and U1's ground pad.** Reflow, then inspect for bridges.
 - Assembly order: U3, L1, C1-C5 (3V3 rail) → power up and check 3.3 V → U1 → USB enumerate →
   J2, U6, SD passives → U4, U2, amp passives → connectors. See `docs/BRINGUP.md`.
-- DNP (leave empty): C16, C17, C18, R18.
+- DNP (leave empty): C16, C17, C18, R18, R26. **Fit exactly one of R25 (5 V lamp) or R26 (3.3 V lamp).**
 
 ## JLCPCB settings (bare PCB)
 

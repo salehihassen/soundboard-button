@@ -1,5 +1,6 @@
-# Host unit test log — 2026-11-28T17:48:00Z
+# Host unit test log — 2026-11-29T00:58:59Z
 # Command: nix develop .#test --command: cmake -S tests -B tests/build -G Ninja && cmake --build tests/build && ctest --test-dir tests/build -V
+# git HEAD: 2457448 (working tree uncommitted: button lamp change)
 gcc (GCC) 16.2.0
 cmake version 4.5.0
 -- The C compiler identification is GNU 16.2.0
@@ -9,29 +10,32 @@ cmake version 4.5.0
 -- Detecting C compile features
 -- Detecting C compile features - done
 -- Found Python3: /nix/store/b27pfnr0b9d0xqjfasrh6nr0lwpfp4zl-python3-3.14.10/bin/python3.14 (found version "3.14.10") found components: Interpreter
--- Configuring done (0.9s)
+-- Configuring done (0.8s)
 -- Generating done (0.0s)
 -- Build files have been written to: /home/saleh/sideprojects/soundboard-button/tests/build
-[1/20] Building C object sb_core/CMakeFiles/sb_core.dir/src/sb_power.c.o
-[2/20] Building C object sb_core/CMakeFiles/sb_core.dir/src/sb_random.c.o
-[3/20] Building C object sb_core/CMakeFiles/sb_core.dir/src/sb_controller.c.o
-[4/20] Building C object sb_core/CMakeFiles/sb_core.dir/src/sb_gesture.c.o
-[5/20] Building C object sb_core/CMakeFiles/sb_core.dir/src/sb_index.c.o
-[6/20] Building C object CMakeFiles/test_power.dir/test_power.c.o
-[7/20] Building C object sb_core/CMakeFiles/sb_core.dir/src/sb_led.c.o
-[8/20] Building C object sb_core/CMakeFiles/sb_core.dir/src/sb_audio.c.o
-[9/20] Linking C static library sb_core/libsb_core.a
-[10/20] Building C object CMakeFiles/test_random.dir/test_random.c.o
-[11/20] Linking C executable test_power
-[12/20] Building C object CMakeFiles/test_index.dir/test_index.c.o
-[13/20] Linking C executable test_random
-[14/20] Linking C executable test_index
-[15/20] Building C object CMakeFiles/test_gesture.dir/test_gesture.c.o
-[16/20] Building C object CMakeFiles/test_audio.dir/test_audio.c.o
-[17/20] Building C object CMakeFiles/test_controller.dir/test_controller.c.o
-[18/20] Linking C executable test_gesture
-[19/20] Linking C executable test_audio
-[20/20] Linking C executable test_controller
+[1/23] Building C object sb_core/CMakeFiles/sb_core.dir/src/sb_power.c.o
+[2/23] Building C object sb_core/CMakeFiles/sb_core.dir/src/sb_random.c.o
+[3/23] Building C object sb_core/CMakeFiles/sb_core.dir/src/sb_controller.c.o
+[4/23] Building C object sb_core/CMakeFiles/sb_core.dir/src/sb_gesture.c.o
+[5/23] Building C object sb_core/CMakeFiles/sb_core.dir/src/sb_lamp.c.o
+[6/23] Building C object sb_core/CMakeFiles/sb_core.dir/src/sb_index.c.o
+[7/23] Building C object sb_core/CMakeFiles/sb_core.dir/src/sb_led.c.o
+[8/23] Building C object sb_core/CMakeFiles/sb_core.dir/src/sb_audio.c.o
+[9/23] Building C object CMakeFiles/test_power.dir/test_power.c.o
+[10/23] Linking C static library sb_core/libsb_core.a
+[11/23] Building C object CMakeFiles/test_random.dir/test_random.c.o
+[12/23] Building C object CMakeFiles/test_lamp.dir/test_lamp.c.o
+[13/23] Linking C executable test_power
+[14/23] Building C object CMakeFiles/test_index.dir/test_index.c.o
+[15/23] Linking C executable test_random
+[16/23] Linking C executable test_lamp
+[17/23] Building C object CMakeFiles/test_gesture.dir/test_gesture.c.o
+[18/23] Linking C executable test_index
+[19/23] Building C object CMakeFiles/test_audio.dir/test_audio.c.o
+[20/23] Linking C executable test_gesture
+[21/23] Building C object CMakeFiles/test_controller.dir/test_controller.c.o
+[22/23] Linking C executable test_audio
+[23/23] Linking C executable test_controller
 UpdateCTestConfiguration  from :/home/saleh/sideprojects/soundboard-button/tests/build/DartConfiguration.tcl
 Test project /home/saleh/sideprojects/soundboard-button/tests/build
 Constructing a list of tests
@@ -61,7 +65,7 @@ test 1
 1: PASS test_ms_counter_wraparound
 1: PASS test_2ms_polling
 1: 14 tests, 55 checks, 0 failures
-1/8 Test #1: gesture ..........................   Passed    0.01 sec
+1/9 Test #1: gesture ..........................   Passed    0.01 sec
 test 2
     Start 2: random
 
@@ -77,7 +81,7 @@ test 2
 2: PASS test_rejection_sampling_rejects_top_bucket
 2: PASS test_reset_and_shrunk_index
 2: 8 tests, 73 checks, 0 failures
-2/8 Test #2: random ...........................   Passed    0.01 sec
+2/9 Test #2: random ...........................   Passed    0.01 sec
 test 3
     Start 3: index
 
@@ -90,7 +94,7 @@ test 3
 3: PASS test_bounded_to_capacity
 3: PASS test_name_length_bound
 3: 5 tests, 52 checks, 0 failures
-3/8 Test #3: index ............................   Passed    0.01 sec
+3/9 Test #3: index ............................   Passed    0.01 sec
 test 4
     Start 4: power
 
@@ -101,7 +105,7 @@ test 4
 4: PASS test_max_of_cc1_cc2
 4: PASS test_volume_caps_monotonic
 4: 3 tests, 23 checks, 0 failures
-4/8 Test #4: power ............................   Passed    0.01 sec
+4/9 Test #4: power ............................   Passed    0.01 sec
 test 5
     Start 5: audio
 
@@ -116,7 +120,7 @@ test 5
 5: PASS test_decode_guard_corrupt_file
 5: PASS test_decode_guard_recovers
 5: 7 tests, 1085 checks, 0 failures
-5/8 Test #5: audio ............................   Passed    0.01 sec
+5/9 Test #5: audio ............................   Passed    0.01 sec
 test 6
     Start 6: controller
 
@@ -132,25 +136,39 @@ test 6
 6: PASS test_burst_while_busy_keeps_only_latest
 6: PASS test_led_patterns
 6: 8 tests, 429 checks, 0 failures
-6/8 Test #6: controller .......................   Passed    0.01 sec
+6/9 Test #6: controller .......................   Passed    0.01 sec
 test 7
-    Start 7: sb_core_is_portable
+    Start 7: lamp
 
-7: Test command: /nix/store/alba1v6yhnp6j9r61vi1cvvqd613l5xk-cmake-4.5.0/bin/cmake "-DDIR=/home/saleh/sideprojects/soundboard-button/tests/../firmware/components/sb_core" "-P" "/home/saleh/sideprojects/soundboard-button/tests/check_portable.cmake"
+7: Test command: /home/saleh/sideprojects/soundboard-button/tests/build/test_lamp
 7: Working Directory: /home/saleh/sideprojects/soundboard-button/tests/build
 7: Test timeout computed to be: 10000000
-7: -- sb_core portable: 14 files checked
-7/8 Test #7: sb_core_is_portable ..............   Passed    0.01 sec
+7: PASS test_starts_off_and_fades_in
+7: PASS test_fades_out_monotonically
+7: PASS test_interrupted_fade_does_not_jump
+7: PASS test_pulse_holds_then_fades
+7: PASS test_idle_glow_and_clamping
+7: PASS test_timer_wrap
+7: PASS test_duty_gamma
+7: 7 tests, 1079 checks, 0 failures
+7/9 Test #7: lamp .............................   Passed    0.01 sec
 test 8
-    Start 8: pinmap_header_fresh
+    Start 8: sb_core_is_portable
 
-8: Test command: /nix/store/b27pfnr0b9d0xqjfasrh6nr0lwpfp4zl-python3-3.14.10/bin/python3.14 "/home/saleh/sideprojects/soundboard-button/tests/../scripts/gen_pinmap_header.py" "--check"
+8: Test command: /nix/store/alba1v6yhnp6j9r61vi1cvvqd613l5xk-cmake-4.5.0/bin/cmake "-DDIR=/home/saleh/sideprojects/soundboard-button/tests/../firmware/components/sb_core" "-P" "/home/saleh/sideprojects/soundboard-button/tests/check_portable.cmake"
 8: Working Directory: /home/saleh/sideprojects/soundboard-button/tests/build
 8: Test timeout computed to be: 10000000
-8: /home/saleh/sideprojects/soundboard-button/firmware/main/pinmap.h is up to date
-8/8 Test #8: pinmap_header_fresh ..............   Passed    0.07 sec
+8: -- sb_core portable: 16 files checked
+8/9 Test #8: sb_core_is_portable ..............   Passed    0.01 sec
+test 9
+    Start 9: pinmap_header_fresh
 
-100% tests passed out of 8
+9: Test command: /nix/store/b27pfnr0b9d0xqjfasrh6nr0lwpfp4zl-python3-3.14.10/bin/python3.14 "/home/saleh/sideprojects/soundboard-button/tests/../scripts/gen_pinmap_header.py" "--check"
+9: Working Directory: /home/saleh/sideprojects/soundboard-button/tests/build
+9: Test timeout computed to be: 10000000
+9: /home/saleh/sideprojects/soundboard-button/firmware/main/pinmap.h is up to date
+9/9 Test #9: pinmap_header_fresh ..............   Passed    0.07 sec
 
-Total Test time (real) =   0.17 sec
-# exit status: 0
+100% tests passed out of 9
+
+Total Test time (real) =   0.19 sec

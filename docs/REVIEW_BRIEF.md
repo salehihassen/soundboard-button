@@ -19,7 +19,9 @@ or "fix" any other file, do not run scripts/all.sh, do not order anything, and d
 
 Project: a USB-C powered MP3 soundboard button. ESP32-S3-WROOM-1-N8R8, MAX98357A I2S Class-D amp
 (TQFN-16), Hirose DM3AT microSD in SPI mode, AP63203 3.3 V buck, TPS22917 load switch for the amp rail,
-4-layer 80x60 mm board (F.Cu signal / In1 GND / In2 +3V3 / B.Cu signal). Board was produced by
+4-layer 80x60 mm board (F.Cu signal / In1 GND / In2 +3V3 / B.Cu signal). Arcade button lamp output
+J5: AO3400A low-side switch on GPIO16 PWM, supply selected by 0R links R25 (+5V) / R26 (+3V3, DNP),
+200 mA PTC F2, series resistor R27 (0R default), SMF5.0A clamp D4. Board was produced by
 generators (scripts/design.py -> gen_schematic.py -> gen_pcb.py -> Freerouting via route.py).
 The owner will order a bare PCB from JLCPCB and hand-assemble it, aiming to finish gifts within ~3 weeks.
 Nothing has been bench tested.
@@ -37,7 +39,8 @@ Review for, in priority order:
    manufacturer datasheets (especially USB-C HRO TYPE-C-31-M-12, DM3AT, USBLC6-2SC6, SRV05-4,
    MAX98357A TQFN + EP, AP63203 TSOT-23-6, TPS22917 SOT-23-6, ESP32-S3-WROOM-1 pads 1-41),
    power-path errors, strapping-pin misuse (GPIO0/3/45/46), PSRAM/flash pin conflicts, USB D+/D- swap,
-   CC configuration, SD pull-ups/CS, amplifier SD_MODE/GAIN configuration and power sequencing.
+   CC configuration, SD pull-ups/CS, amplifier SD_MODE/GAIN configuration and power sequencing,
+   button lamp circuit (AO3400A SOT-23 pinout, gate pull-down, R25/R26 rail-select hazard, F2/D4 ratings).
 2. Layout risks: buck hot loop and SW-node placement, decoupling placement, antenna keepout,
    GND return paths, speaker/BTL routing, thermal pad and vias under U2, connector orientation at the
    board edges (USB-C mouth left, microSD insertion right, JST-PH bottom), hand-solderability.

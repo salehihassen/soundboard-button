@@ -5759,6 +5759,339 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Transistor_FET:AO3400A"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "Q"
+				(at 5.08 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "AO3400A"
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+				(at 5.08 -1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+					(justify left)
+				)
+			)
+			(property "Datasheet" "http://www.aosmd.com/pdfs/datasheet/AO3400A.pdf"
+				(at 5.08 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Description" "30V Vds, 5.7A Id, N-Channel MOSFET, SOT-23"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "N-Channel MOSFET"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "SOT?23*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "AO3400A_0_1"
+				(polyline
+					(pts
+						(xy 0.254 1.905)
+						(xy 0.254 -1.905)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.254 0)
+						(xy -2.54 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 2.286)
+						(xy 0.762 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 0.508)
+						(xy 0.762 -0.508)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -1.27)
+						(xy 0.762 -2.286)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -1.778)
+						(xy 3.302 -1.778)
+						(xy 3.302 1.778)
+						(xy 0.762 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.016 0)
+						(xy 2.032 0.381)
+						(xy 2.032 -0.381)
+						(xy 1.016 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 1.651 0)
+					(radius 2.794)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 2.54)
+						(xy 2.54 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.54 1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 2.54 -1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 -2.54)
+						(xy 2.54 0)
+						(xy 0.762 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.921 0.381)
+						(xy 3.683 0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.302 0.381)
+						(xy 2.921 -0.254)
+						(xy 3.683 -0.254)
+						(xy 3.302 0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "AO3400A_1_1"
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "G"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "S"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "D"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "power:+3V3"
 			(power global)
 			(pin_numbers
@@ -11558,9 +11891,26 @@
 		)
 		(uuid "1f3a8cdb-35ef-574f-9459-96e363265ef4")
 	)
-	(no_connect
-		(at 165.1 121.92)
-		(uuid "84c19cc4-a6df-5609-b668-5095b82e4c55")
+	(wire
+		(pts
+			(xy 165.1 121.92)
+			(xy 162.56 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0bd00010-4b56-58a5-968c-54752b61e057")
+	)
+	(label "BTN_LED"
+		(at 162.56 121.92 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "bd7ee776-7d24-57cd-b92f-cde883769326")
 	)
 	(no_connect
 		(at 195.58 81.28)
@@ -19745,6 +20095,1484 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R")
+		(at 294.64 269.24 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ca011bdb-fd1f-5cde-bdd7-66ebbfc2df9d")
+		(property "Reference" "R23"
+			(at 294.64 265.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100R"
+			(at 294.64 273.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 294.64 269.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 294.64 269.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Lamp MOSFET gate series resistor"
+			(at 294.64 269.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "0603WAF1000T5E"
+			(at 294.64 269.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 294.64 269.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22775"
+			(at 294.64 269.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "ffa7dce8-eb41-53ae-a04f-279ac3e53e5d")
+		)
+		(pin "2"
+			(uuid "229cff02-e4b9-5014-a729-177e2e32cef7")
+		)
+		(instances
+			(project "soundboard"
+				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
+					(reference "R23")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 290.83 269.24)
+			(xy 288.29 269.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "75ed0281-e985-5908-b3ec-7ba68a8e4570")
+	)
+	(label "BTN_LED"
+		(at 288.29 269.24 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f7365fb5-41d5-5197-ab93-5b4001822f26")
+	)
+	(wire
+		(pts
+			(xy 298.45 269.24)
+			(xy 300.99 269.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "14ddfc2e-78d1-599f-aaa5-5feb6fe29f24")
+	)
+	(label "BTN_LED_G"
+		(at 300.99 269.24 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ec431f40-78f0-5cbf-a54b-106fc0951e07")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 307.34 276.86 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "332c3a34-3fa5-56b6-9da1-88764ddf2c68")
+		(property "Reference" "R24"
+			(at 307.34 271.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100k"
+			(at 307.34 281.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 307.34 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 307.34 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Lamp MOSFET gate pull-down (lamp off while GPIO16 floats at reset)"
+			(at 307.34 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "0603WAF1003T5E"
+			(at 307.34 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 307.34 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C25803"
+			(at 307.34 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "6c8d712f-bfa4-57d3-8810-da54b2b58918")
+		)
+		(pin "2"
+			(uuid "93e0703f-6793-53e0-9ba8-70b7f6d896d5")
+		)
+		(instances
+			(project "soundboard"
+				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
+					(reference "R24")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 307.34 273.05)
+			(xy 307.34 270.51)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9f1b84e4-7095-5b95-b5f8-29dd138941c4")
+	)
+	(label "BTN_LED_G"
+		(at 307.34 270.51 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d32d4b6a-ecad-5da9-b70f-fcee47e368cd")
+	)
+	(wire
+		(pts
+			(xy 307.34 280.67)
+			(xy 307.34 283.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "64cb9970-4882-5dea-ae62-92239be44761")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 307.34 283.21 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "d07f28b5-f3e8-57e0-83f9-0369d196e0d3")
+		(property "Reference" "#PWR075"
+			(at 307.34 283.21 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 307.34 288.29 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 307.34 283.21 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 307.34 283.21 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "9c3485d8-4ad5-5198-b5cd-784c3c22157e")
+		)
+		(instances
+			(project "soundboard"
+				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
+					(reference "#PWR075")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Transistor_FET:AO3400A")
+		(at 322.58 269.24 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "be752439-57a0-549b-a9ec-27c2db989ce3")
+		(property "Reference" "Q1"
+			(at 322.58 262.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "AO3400A"
+			(at 322.58 275.59 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 322.58 269.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 322.58 269.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Lamp low-side N-MOSFET, 30V 5.7A, Rds(on) <48mOhm at Vgs 2.5V"
+			(at 322.58 269.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "AO3400A"
+			(at 322.58 269.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Alpha & Omega"
+			(at 322.58 269.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C20917"
+			(at 322.58 269.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "a6fe8fbd-6d79-5996-9579-5517095fc1d3")
+		)
+		(pin "2"
+			(uuid "30e185c7-3cb1-583d-a284-a64e36fd4aae")
+		)
+		(pin "3"
+			(uuid "2ca6c56d-cddb-57f1-9c1a-ac86aacfa238")
+		)
+		(instances
+			(project "soundboard"
+				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
+					(reference "Q1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 317.5 269.24)
+			(xy 314.96 269.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5b6d4960-d4f0-55f5-840d-e0240b881596")
+	)
+	(label "BTN_LED_G"
+		(at 314.96 269.24 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f8ad7d76-1fce-5140-8332-313f46610b9e")
+	)
+	(wire
+		(pts
+			(xy 325.12 274.32)
+			(xy 325.12 276.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9895afee-3ba4-5dda-8799-bb09316e093a")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 325.12 276.86 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "e2a8b43b-fc9d-5ca6-a6bd-6b5eaf53b2d7")
+		(property "Reference" "#PWR076"
+			(at 325.12 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 325.12 281.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 325.12 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 325.12 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "c86ea8a1-7d04-5281-b4b5-fd5f6ef9f62f")
+		)
+		(instances
+			(project "soundboard"
+				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
+					(reference "#PWR076")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 325.12 264.16)
+			(xy 325.12 261.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "29485ee0-3095-56fd-9b9a-a2bd5ca16981")
+	)
+	(label "BTN_LED_K"
+		(at 325.12 261.62 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f357f104-9bda-5600-9f47-70921f0ec79e")
+	)
+	(symbol
+		(lib_id "Device:D_Zener")
+		(at 337.82 276.86 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "b244da30-2f2e-5573-b79c-4e05c369e868")
+		(property "Reference" "D4"
+			(at 337.82 271.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SMF5.0A"
+			(at 337.82 281.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SOD-123F"
+			(at 337.82 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 337.82 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Lamp wire ESD/transient clamp (off-board lead)"
+			(at 337.82 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "SMF5.0A"
+			(at 337.82 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Littelfuse"
+			(at 337.82 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C2905637"
+			(at 337.82 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "eea844ba-1b0d-5b64-9ce6-2a81b0196b11")
+		)
+		(pin "2"
+			(uuid "d3857e3e-15cf-5239-b6f9-dc8e96c6bcab")
+		)
+		(instances
+			(project "soundboard"
+				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
+					(reference "D4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 337.82 273.05)
+			(xy 337.82 270.51)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2ba873bb-a575-5314-9d33-beae01e8278d")
+	)
+	(label "BTN_LED_K"
+		(at 337.82 270.51 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "33e452a7-bfad-5fb7-8f30-4030f16a2347")
+	)
+	(wire
+		(pts
+			(xy 337.82 280.67)
+			(xy 337.82 283.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e00f52ab-cc16-5eab-823e-4f7c6d6326ed")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 337.82 283.21 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "88990f3b-fee1-5954-b9fb-f6897fe304e5")
+		(property "Reference" "#PWR077"
+			(at 337.82 283.21 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 337.82 288.29 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 337.82 283.21 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 337.82 283.21 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "00e08692-9d35-506c-9f9f-6f2c5edf896e")
+		)
+		(instances
+			(project "soundboard"
+				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
+					(reference "#PWR077")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 347.98 262.89 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "12ab8ff9-57cd-5b86-a759-1cad61374b63")
+		(property "Reference" "R25"
+			(at 347.98 257.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "0R"
+			(at 347.98 267.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 347.98 262.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 347.98 262.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Lamp supply select: 5 V (default). Fit R25 OR R26, never both"
+			(at 347.98 262.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "0603WAF0000T5E"
+			(at 347.98 262.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 347.98 262.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C21189"
+			(at 347.98 262.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "e432be7f-6ef2-5cab-a04c-00f4fb44ee4e")
+		)
+		(pin "2"
+			(uuid "0b2a373e-023b-56ac-a2ef-c21c2290bb33")
+		)
+		(instances
+			(project "soundboard"
+				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
+					(reference "R25")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 347.98 259.08)
+			(xy 347.98 256.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9e5b04b0-27b3-59d7-afde-c1dd17e5f9c9")
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 347.98 256.54 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "b78301fc-5140-5288-972d-4a61c5710ab1")
+		(property "Reference" "#PWR078"
+			(at 347.98 256.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+5V"
+			(at 347.98 252.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 347.98 256.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 347.98 256.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "529c87c9-4db8-5bb6-a05e-aefd34fd70f9")
+		)
+		(instances
+			(project "soundboard"
+				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
+					(reference "#PWR078")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 347.98 266.7)
+			(xy 347.98 269.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dbbc31c5-c149-5ae0-978d-59a41df61296")
+	)
+	(label "LAMP_V"
+		(at 347.98 269.24 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "6beda4a1-4f7c-5646-a736-f870e4a48c51")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 358.14 262.89 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp yes)
+		(uuid "307fa0f8-a220-564c-acf4-54b5bcd96fff")
+		(property "Reference" "R26"
+			(at 358.14 257.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "0R"
+			(at 358.14 267.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 358.14 262.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 358.14 262.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "DNP: lamp supply select 3.3 V option. Fit R25 OR R26, never both"
+			(at 358.14 262.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "0603WAF0000T5E"
+			(at 358.14 262.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 358.14 262.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C21189"
+			(at 358.14 262.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "4d345390-3389-5282-a63b-66e3e0737b47")
+		)
+		(pin "2"
+			(uuid "3951774a-5876-5f52-8110-0144f7c037c2")
+		)
+		(instances
+			(project "soundboard"
+				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
+					(reference "R26")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 358.14 259.08)
+			(xy 358.14 256.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c790d67a-b23c-50dc-b9c9-63b25c12b44a")
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 358.14 256.54 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "7a185903-9e2a-5702-9fda-be5dfba719a2")
+		(property "Reference" "#PWR079"
+			(at 358.14 256.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 358.14 252.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 358.14 256.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 358.14 256.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "d642f3b5-4409-5050-8f54-74a5696755c7")
+		)
+		(instances
+			(project "soundboard"
+				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
+					(reference "#PWR079")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 358.14 266.7)
+			(xy 358.14 269.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7e59057d-a8b2-5d9f-b482-6f90c0dd0477")
+	)
+	(label "LAMP_V"
+		(at 358.14 269.24 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "417d8420-a713-597e-9288-9320eb9b3ba0")
+	)
+	(symbol
+		(lib_id "Device:Polyfuse")
+		(at 373.38 256.54 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5e09c5bc-1533-53e0-9cc2-3628507e97ad")
+		(property "Reference" "F2"
+			(at 373.38 252.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "200mA"
+			(at 373.38 260.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Fuse:Fuse_0805_2012Metric"
+			(at 373.38 256.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 373.38 256.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Lamp supply PTC 200mA hold / 500mA trip: a shorted lamp lead trips this, not F1"
+			(at 373.38 256.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "JK-SMD0805-020-30V"
+			(at 373.38 256.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Jinrui (JK)"
+			(at 373.38 256.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C516070"
+			(at 373.38 256.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "934fe55e-d90e-5108-a8d5-c1272b20d997")
+		)
+		(pin "2"
+			(uuid "0886de5a-f98a-5a5d-ac85-a1f8cd1ce07e")
+		)
+		(instances
+			(project "soundboard"
+				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
+					(reference "F2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 369.57 256.54)
+			(xy 367.03 256.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "468bd9ac-d63d-5bbd-958f-a043e55c503d")
+	)
+	(label "LAMP_V"
+		(at 367.03 256.54 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "2b6c9485-3474-5138-a39a-c94a9f25312c")
+	)
+	(wire
+		(pts
+			(xy 377.19 256.54)
+			(xy 379.73 256.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6d6ff50d-79cf-53c9-b6cb-2a60d3c77e3b")
+	)
+	(label "LAMP_F"
+		(at 379.73 256.54 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "fb6d5fc7-50c2-54d3-b3fb-32a077904248")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 373.38 276.86 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "60f4bf9e-7ac5-5855-b825-a9f7218e15db")
+		(property "Reference" "R27"
+			(at 373.38 273.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "0R"
+			(at 373.38 280.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 373.38 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 373.38 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Lamp series current limit, 0805: 0R for bulbs with built-in resistor; (Vsupply - Vled)/I for bare LEDs, or higher to dim"
+			(at 373.38 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "0805W8F0000T5E"
+			(at 373.38 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 373.38 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C17477"
+			(at 373.38 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "238faa6d-dae5-522d-8054-d3af4156e91d")
+		)
+		(pin "2"
+			(uuid "aa73a809-adb3-53a1-9a6c-b43c84d4cddd")
+		)
+		(instances
+			(project "soundboard"
+				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
+					(reference "R27")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 369.57 276.86)
+			(xy 367.03 276.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "55f80bf4-d388-5dd4-b706-ddb69794d2ff")
+	)
+	(label "LAMP_F"
+		(at 367.03 276.86 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "1792d350-153a-5b50-8cec-4a8060188be2")
+	)
+	(wire
+		(pts
+			(xy 377.19 276.86)
+			(xy 379.73 276.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2e0a4de4-ad8f-569e-a297-c4fba09b03a8")
+	)
+	(label "BTN_LED_PWR"
+		(at 379.73 276.86 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8506d41d-ba26-5a0a-a95b-995cb4bad249")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 396.24 266.7 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f2578f3d-4428-5377-a0ce-381f7579e680")
+		(property "Reference" "J5"
+			(at 396.24 262.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "BTN LAMP"
+			(at 396.24 270.51 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal"
+			(at 396.24 266.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 396.24 266.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Arcade button lamp: pin 1 + (LAMP_V), pin 2 - (switched)"
+			(at 396.24 266.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "S2B-PH-K-S"
+			(at 396.24 266.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "JST"
+			(at 396.24 266.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C173752"
+			(at 396.24 266.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "6ce075b0-bd52-55f2-9e02-d33b13a0df2f")
+		)
+		(pin "2"
+			(uuid "aaec7d72-1d71-5d89-9c7d-a3da22e3be22")
+		)
+		(instances
+			(project "soundboard"
+				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
+					(reference "J5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 391.16 266.7)
+			(xy 388.62 266.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "61380870-7702-5946-9d82-3f092e3763c4")
+	)
+	(label "BTN_LED_PWR"
+		(at 388.62 266.7 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "8139d8d5-dcb1-5a80-90d5-1fd2a3f8eeef")
+	)
+	(wire
+		(pts
+			(xy 391.16 269.24)
+			(xy 388.62 269.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3fc43c3b-0bac-5575-9498-5a40d352632c")
+	)
+	(label "BTN_LED_K"
+		(at 388.62 269.24 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "e0752a60-2853-55f0-904b-cbd3b0229e7e")
+	)
+	(symbol
 		(lib_id "Connector:TestPoint")
 		(at 30.48 254 0)
 		(unit 1)
@@ -19854,8 +21682,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "d07f28b5-f3e8-57e0-83f9-0369d196e0d3")
-		(property "Reference" "#PWR075"
+		(uuid "bf950282-274a-5f1d-8256-91d1a2d389fb")
+		(property "Reference" "#PWR080"
 			(at 30.48 256.54 0)
 			(effects
 				(font
@@ -19891,12 +21719,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "9c3485d8-4ad5-5198-b5cd-784c3c22157e")
+			(uuid "cdb4960f-cc33-5cef-a7ba-82705de27651")
 		)
 		(instances
 			(project "soundboard"
 				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
-					(reference "#PWR075")
+					(reference "#PWR080")
 					(unit 1)
 				)
 			)
@@ -20012,8 +21840,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "e2a8b43b-fc9d-5ca6-a6bd-6b5eaf53b2d7")
-		(property "Reference" "#PWR076"
+		(uuid "4b6c189b-12f6-54df-951f-f521b40c448e")
+		(property "Reference" "#PWR081"
 			(at 45.72 256.54 0)
 			(effects
 				(font
@@ -20049,12 +21877,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c86ea8a1-7d04-5281-b4b5-fd5f6ef9f62f")
+			(uuid "e6dc8a4b-bda5-510f-bb0b-42319e6ce8a2")
 		)
 		(instances
 			(project "soundboard"
 				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
-					(reference "#PWR076")
+					(reference "#PWR081")
 					(unit 1)
 				)
 			)
@@ -20170,8 +21998,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "88990f3b-fee1-5954-b9fb-f6897fe304e5")
-		(property "Reference" "#PWR077"
+		(uuid "bc29d132-925e-5fca-903d-f52d401cab1d")
+		(property "Reference" "#PWR082"
 			(at 60.96 256.54 0)
 			(effects
 				(font
@@ -20207,12 +22035,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "00e08692-9d35-506c-9f9f-6f2c5edf896e")
+			(uuid "339c23a5-5316-5179-ab23-7ec3800a37af")
 		)
 		(instances
 			(project "soundboard"
 				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
-					(reference "#PWR077")
+					(reference "#PWR082")
 					(unit 1)
 				)
 			)
@@ -20328,8 +22156,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "b78301fc-5140-5288-972d-4a61c5710ab1")
-		(property "Reference" "#PWR078"
+		(uuid "fa066bfb-7acc-5bd7-96d4-7251c8c5c060")
+		(property "Reference" "#PWR083"
 			(at 76.2 256.54 0)
 			(effects
 				(font
@@ -20365,12 +22193,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "529c87c9-4db8-5bb6-a05e-aefd34fd70f9")
+			(uuid "f900926d-8e78-5442-a0d8-7fec3dfcc676")
 		)
 		(instances
 			(project "soundboard"
 				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
-					(reference "#PWR078")
+					(reference "#PWR083")
 					(unit 1)
 				)
 			)
@@ -21811,8 +23639,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "7a185903-9e2a-5702-9fda-be5dfba719a2")
-		(property "Reference" "#PWR079"
+		(uuid "ecf01729-b004-5061-b1fc-6e6f31ce09d0")
+		(property "Reference" "#PWR084"
 			(at 134.62 256.54 0)
 			(effects
 				(font
@@ -21848,12 +23676,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d642f3b5-4409-5050-8f54-74a5696755c7")
+			(uuid "18b94eb1-ded6-510e-96b9-fa65f4dd0123")
 		)
 		(instances
 			(project "soundboard"
 				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
-					(reference "#PWR079")
+					(reference "#PWR084")
 					(unit 1)
 				)
 			)
@@ -21934,8 +23762,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "bf950282-274a-5f1d-8256-91d1a2d389fb")
-		(property "Reference" "#PWR080"
+		(uuid "60691729-d6ef-5002-bfe3-658e84b63c38")
+		(property "Reference" "#PWR085"
 			(at 147.32 256.54 0)
 			(effects
 				(font
@@ -21971,12 +23799,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "cdb4960f-cc33-5cef-a7ba-82705de27651")
+			(uuid "166f0b4e-ac74-5f3e-9fed-b9a989e79cff")
 		)
 		(instances
 			(project "soundboard"
 				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
-					(reference "#PWR080")
+					(reference "#PWR085")
 					(unit 1)
 				)
 			)
@@ -22057,8 +23885,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "4b6c189b-12f6-54df-951f-f521b40c448e")
-		(property "Reference" "#PWR081"
+		(uuid "25543aa2-827a-54ec-94cd-da91ce0de729")
+		(property "Reference" "#PWR086"
 			(at 160.02 256.54 0)
 			(effects
 				(font
@@ -22094,12 +23922,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "e6dc8a4b-bda5-510f-bb0b-42319e6ce8a2")
+			(uuid "e2c13409-31bc-51e3-a9d3-ecea2c8dacf4")
 		)
 		(instances
 			(project "soundboard"
 				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
-					(reference "#PWR081")
+					(reference "#PWR086")
 					(unit 1)
 				)
 			)
@@ -22180,8 +24008,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "bc29d132-925e-5fca-903d-f52d401cab1d")
-		(property "Reference" "#PWR082"
+		(uuid "389444b3-b4b9-54f7-9235-adf22f16857e")
+		(property "Reference" "#PWR087"
 			(at 172.72 256.54 0)
 			(effects
 				(font
@@ -22217,12 +24045,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "339c23a5-5316-5179-ab23-7ec3800a37af")
+			(uuid "ea7046bf-b489-5946-b2e3-e34e1cc9d9f1")
 		)
 		(instances
 			(project "soundboard"
 				(path "/4bfb87b6-c88f-5764-b623-3147e6f1c045"
-					(reference "#PWR082")
+					(reference "#PWR087")
 					(unit 1)
 				)
 			)
@@ -22395,6 +24223,30 @@
 			(justify left)
 		)
 		(uuid "0eb07bb6-62a9-5642-913c-8b15664a69da")
+	)
+	(rectangle
+		(start 284.48 248.92)
+		(end 407.67 284.48)
+		(stroke
+			(width 0.254)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "8f883e1a-2b2d-5f1a-a125-bb810fedebcc")
+	)
+	(text "ARCADE BUTTON LAMP (fit R25=5V or R26=3V3; R27 current limit)"
+		(exclude_from_sim no)
+		(at 285.75 252.73 0)
+		(effects
+			(font
+				(size 2 2)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "fea683ba-47f8-5c38-acfc-6e856d54b920")
 	)
 	(rectangle
 		(start 12.7 246.38)

@@ -16,6 +16,7 @@
     "SD_MISO":    {"gpio": 13, "dir": "in"},
     "SD_DET":     {"gpio": 14, "dir": "in",  "active": "low", "note": "Hirose DM3AT detect switch to GND when card inserted; 10k pull-up"},
     "AMP_PWR_EN": {"gpio": 15, "dir": "out", "active": "high", "note": "TPS22917 load switch enabling amplifier 5V rail; 100k pulldown"},
+    "BTN_LED":    {"gpio": 16, "dir": "out", "active": "high", "note": "Arcade button lamp: AO3400A low-side switch gate via 100R; 100k gate pulldown keeps lamp off during reset. LEDC PWM for fades"},
     "USB_DN":     {"gpio": 19, "dir": "io"},
     "USB_DP":     {"gpio": 20, "dir": "io"},
     "BOOT":       {"gpio": 0,  "dir": "in",  "note": "strap; BOOT button + 10k pull-up; not used by firmware"},

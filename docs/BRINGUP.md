@@ -45,11 +45,22 @@ Measure differentially, or measure each output against GND with only the probe t
 - [ ] LED ready/error patterns match `firmware/README.md`.
 - [ ] Gestures, with both the onboard SW1 and the offboard button on 1 m leads.
 
+## 5b. Button lamp (Q1, R23-R27, D4, F2, J5)
+
+- [ ] Before fitting: **exactly one** of R25 (5 V, default) or R26 (3.3 V) is fitted. Check with a meter that +5V and +3V3 aren't shorted (TP2 to TP3).
+- [ ] Without a lamp: J5 pin 1 shows the chosen supply (5 V or 3.3 V). J5 pin 2 to GND reads open while idle.
+- [ ] Find the lamp polarity first: with power applied to the lamp directly (5 V, or 3.3 V if the 3.3 V supply was chosen), note which tab is +. Wire + to J5 pin 1.
+- [ ] Lamp is off at power-up and during reset (hold SW2): R24 keeps Q1 off.
+- [ ] Card ready: one short flash. Playing: lamp on. After the sound ends: fades out over about 0.4 s.
+- [ ] Record the lamp current (meter in series with J5 pin 1) at 100 %: it must stay well under F2's 200 mA hold. Note the bulb and supply in `reports/bench/`.
+- [ ] Bare LED with no built-in resistor (or a 12 V bulb on 5 V): fit R27 = (supply − LED forward voltage) / desired current, 0805 rated 0.125 W. Example: 5 V supply, 3.0 V white LED, 15 mA gives 133 Ω, so fit 130 Ω.
+
 ## 6. Acceptance test matrix (handoff §7)
 
 | Test | Target | Result |
 |---|---|---|
 | Short/long press, rapid presses | Exactly one correct event per gesture; interruption works | |
+| Button lamp | On while playing, fades after; no flicker when a press interrupts a sound | |
 | 100 random selections | No immediate repeats with >1 valid file; every file plays at least once | |
 | 3 FAT32 cards (8-32 GB, different brands) | Mount and play reliably; record card model and latency | |
 | Missing favorite / empty folder / corrupt file / no card / card removed while playing | No crash or reboot loop; LED error code; documented recovery | |

@@ -6,8 +6,9 @@ Legend: **Implemented**: exists in the repo. **Auto-verified**: checked by a too
 | Item | Implemented | Auto-verified | Bench-verified | Notes |
 |---|---|---|---|---|
 | Nix toolchain (KiCad 10.0.8, pcbnew Python, Freerouting 2.6.0, ESP-IDF v5.5.2) | ✅ | ✅ `nix develop` evaluates; tools report their versions | n/a | `reports/kicad-version.txt` |
-| Firmware core logic (gesture, random, index, power policy, audio rate plan, controller) | ✅ | ✅ 8/8 CTest entries, ASan+UBSan, `-Werror` (`reports/host-tests.log`) | ❌ | |
-| Firmware build (esp32s3) | ✅ | ✅ zero warnings in project code, 399 KB app (`reports/firmware-build.log`) | ❌ | Rev 0 overlay builds too |
+| Firmware core logic (gesture, random, index, power policy, audio rate plan, controller, button lamp) | ✅ | ✅ 9/9 CTest entries, ASan+UBSan, `-Werror` (`reports/host-tests.log`) | ❌ | |
+| Firmware build (esp32s3) | ✅ | ✅ zero warnings in project code, 406 KB app (`reports/firmware-build.log`) | ❌ | Rev 0 overlay builds too |
+| Arcade button lamp (J5, Q1, GPIO16 PWM; 5 V / 3.3 V select, R27 limit) | ✅ | ✅ in ERC/DRC/parity; fade logic unit-tested | ❌ | BRINGUP 5b. Lamp polarity and current are bulb-specific |
 | SD mount/scan, MP3 decode, I2S, LED, CC sensing, latency | ✅ code | ❌ | ❌ | Needs hardware: docs/BRINGUP.md / firmware/README.md bench procedure |
 | Schematic (native KiCad 10) | ✅ | ✅ ERC 0 violations, 1 documented waiver (`reports/erc.rpt`) | n/a | `manufacturing/soundboard-schematic.pdf` |
 | Datasheet cross-check | ✅ MAX98357A, AP63203, TPS22917, ESP32-S3 module + HW guide | partial | n/a | USBLC6-2, SRV05-4, DM3AT, HRO USB-C use library pinouts: **pending human check** (`hardware/datasheets/MANIFEST.md`) |

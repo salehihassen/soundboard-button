@@ -22,6 +22,8 @@
 #define SB_PIN_SD_DET_ACTIVE_LOW     1
 #define SB_PIN_AMP_PWR_EN            15 /* out */
 #define SB_PIN_AMP_PWR_EN_ACTIVE_LOW 0
+#define SB_PIN_BTN_LED               16 /* out */
+#define SB_PIN_BTN_LED_ACTIVE_LOW    0
 #define SB_PIN_USB_DN                19 /* io */
 #define SB_PIN_USB_DP                20 /* io */
 #define SB_PIN_BOOT                   0 /* in */

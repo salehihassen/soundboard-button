@@ -44,13 +44,14 @@ class Part:
 
 
 R0603 = "Resistor_SMD:R_0603_1608Metric"
+R0805 = "Resistor_SMD:R_0805_2012Metric"
 C0603 = "Capacitor_SMD:C_0603_1608Metric"
 C0805 = "Capacitor_SMD:C_0805_2012Metric"
 C1206 = "Capacitor_SMD:C_1206_3216Metric"
 
 
-def R(ref, value, a, b, at, mpn="", lcsc="", dnp=False, desc=""):
-    return Part(ref, "Device:R", value, R0603, {"1": a, "2": b}, at, mpn=mpn,
+def R(ref, value, a, b, at, fp=R0603, mpn="", lcsc="", dnp=False, desc=""):
+    return Part(ref, "Device:R", value, fp, {"1": a, "2": b}, at, mpn=mpn,
                 manufacturer=("Yageo" if mpn.startswith("RC") else "UNI-ROYAL") if mpn else "", lcsc=lcsc, dnp=dnp,
                 description=desc or f"Resistor {value} 1% 0603")
 
@@ -258,6 +259,37 @@ PARTS = [
     Part("D2", "Device:LED", "GREEN", "LED_SMD:LED_0603_1608Metric",
          {"2": "LED_A", "1": "GND"}, (236.22, 254.0, 180), mpn="KT-0603G", manufacturer="Hubei KENTO",
          lcsc="C12624", description="Status LED, green 0603"),
+
+    # ---------------- Arcade button lamp ----------------
+    # Low-side switch: J5 pin 1 = lamp + (LAMP_V via F2 and R27), pin 2 = lamp - (Q1 drain).
+    # Lamp supply: fit exactly ONE of R25 (+5V, default) or R26 (+3V3). Fitting both shorts the rails.
+    # R27 is 0R by default (bulbs with a built-in resistor); fit a value for bare LEDs or to dim.
+    R("R23", "100R", "BTN_LED", "BTN_LED_G", (294.64, 269.24, 90), mpn="0603WAF1000T5E", lcsc="C22775",
+      desc="Lamp MOSFET gate series resistor"),
+    R("R24", "100k", "BTN_LED_G", "GND", (307.34, 276.86, 0), mpn="0603WAF1003T5E", lcsc="C25803",
+      desc="Lamp MOSFET gate pull-down (lamp off while GPIO16 floats at reset)"),
+    Part("Q1", "Transistor_FET:AO3400A", "AO3400A", "Package_TO_SOT_SMD:SOT-23",
+         {"1": "BTN_LED_G", "2": "GND", "3": "BTN_LED_K"}, (322.58, 269.24, 0), mpn="AO3400A",
+         manufacturer="Alpha & Omega", lcsc="C20917",
+         description="Lamp low-side N-MOSFET, 30V 5.7A, Rds(on) <48mOhm at Vgs 2.5V"),
+    Part("D4", "Device:D_Zener", "SMF5.0A", "Diode_SMD:D_SOD-123F",
+         {"1": "BTN_LED_K", "2": "GND"}, (337.82, 276.86, 270), mpn="SMF5.0A", manufacturer="Littelfuse",
+         lcsc="C2905637", description="Lamp wire ESD/transient clamp (off-board lead)"),
+    R("R25", "0R", "+5V", "LAMP_V", (347.98, 262.89, 0), mpn="0603WAF0000T5E", lcsc="C21189",
+      desc="Lamp supply select: 5 V (default). Fit R25 OR R26, never both"),
+    R("R26", "0R", "+3V3", "LAMP_V", (358.14, 262.89, 0), mpn="0603WAF0000T5E", lcsc="C21189", dnp=True,
+      desc="DNP: lamp supply select 3.3 V option. Fit R25 OR R26, never both"),
+    Part("F2", "Device:Polyfuse", "200mA", "Fuse:Fuse_0805_2012Metric",
+         {"1": "LAMP_V", "2": "LAMP_F"}, (373.38, 256.54, 90), mpn="JK-SMD0805-020-30V",
+         manufacturer="Jinrui (JK)", lcsc="C516070",
+         description="Lamp supply PTC 200mA hold / 500mA trip: a shorted lamp lead trips this, not F1"),
+    R("R27", "0R", "LAMP_F", "BTN_LED_PWR", (373.38, 276.86, 90), fp=R0805, mpn="0805W8F0000T5E",
+      lcsc="C17477", desc="Lamp series current limit, 0805: 0R for bulbs with built-in resistor; "
+      "(Vsupply - Vled)/I for bare LEDs, or higher to dim"),
+    Part("J5", "Connector_Generic:Conn_01x02", "BTN LAMP",
+         "Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal",
+         {"1": "BTN_LED_PWR", "2": "BTN_LED_K"}, (396.24, 266.7, 0), mpn="S2B-PH-K-S", manufacturer="JST",
+         lcsc="C173752", description="Arcade button lamp: pin 1 + (LAMP_V), pin 2 - (switched)"),
 ]
 
 # Test points: (ref, net, x, y)
@@ -301,5 +333,6 @@ BLOCKS = [
     ("microSD (SPI MODE)", 284.48, 12.7, 407.67, 152.4),
     ("I2S AMPLIFIER MAX98357A (BTL output, no speaker pin is GND)", 284.48, 157.48, 407.67, 245.11),
     ("BUTTON / LED", 185.42, 190.5, 279.4, 284.48),
+    ("ARCADE BUTTON LAMP (fit R25=5V or R26=3V3; R27 current limit)", 284.48, 248.92, 407.67, 284.48),
     ("TEST POINTS / MECHANICAL", 12.7, 246.38, 180.34, 284.48),
 ]

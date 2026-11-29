@@ -24,6 +24,17 @@
 | 10k UNI-ROYAL 0603WAF1002T5E | Yageo RC0603FR-0710KL | LCSC stock was 0 on 2026-11-28. |
 | (initially recalled) LCSC codes | Corrected via LCSC lookup | 10 of the codes I recalled from memory mapped to the wrong parts. `scripts/check_stock.py` now checks MPN against the LCSC code. |
 
+## Arcade button lamp (added 2026-11-28, owner request)
+
+| Decision | Rationale |
+|---|---|
+| Low-side AO3400A (Q1) on GPIO16, LEDC PWM | Lit arcade buttons have a separate 2-tab lamp, usually a "5V" or "12V" wedge bulb with its own resistor. A GPIO can't supply its ~20 mA, so a logic-level MOSFET switches the lamp's negative lead. GPIO16 is free and not a strapping pin. R24 (100k) keeps the lamp off through reset. |
+| Supply select by 0R links: R25 → +5V (fitted), R26 → +3V3 (DNP) | The owner has several button types and asked for a 3.3 V option. 0R links are DRC-clean and easy to hand-solder, unlike a bridged solder-jumper footprint. Fitting both shorts the rails. That hazard is printed on the back silkscreen and covered in BRINGUP 5b. |
+| R27 0805 series resistor, 0R default | Adjustable current limit for bare LEDs or over-bright bulbs. Software dimming (`SB_LAMP_MAX_PERCENT`) covers most cases without a soldering iron. |
+| F2 200 mA PTC (JK-SMD0805-020-30V), D4 SMF5.0A clamp | The lamp leads leave the board. A short on them trips F2, not the main fuse F1, so playback keeps working. D4 reuses a BOM part to clamp ESD on the switched lead (AO3400A Vds 30 V). |
+| Connector GND pins (J3/J4/J5) get a solid zone connection | The re-route left J4's GND pin with a single thermal spoke (`starved_thermal`). A solid connection also helps with wire strain. It's harder to solder by hand, so preheat or use a bigger tip. |
+| The board was re-routed | Adding J5 changed the netlist, so the earlier candidate (486 segments) was replaced. The new committed board is the release candidate and needs a fresh human or Gemini Neon review. |
+
 ## ERC/DRC waivers
 
 | Check | Item | Rationale |
@@ -42,7 +53,8 @@
 | DS-002: no datasheets dir | Addressed | `hardware/datasheets/MANIFEST.md` lists the sources and hashes. PDFs aren't committed (copyright). |
 | EG-001: CC1/CC2 unprotected | **Accepted risk (Rev 1)** | Low-energy sense lines behind 5.1k/10k. Rev 2 could add a 2-line TVS. |
 | CC-002: 0.15 mm neck-down on CC2_SENSE, I2S_DOUT | Accepted | Low-current signals, limited by the router near pads. |
-| EMC RP-001: signal vias without a GND return via within 1 mm | **Mitigated** | `route.py` places GND vias beside signal vias (40 added). That took the warnings from 21 to 8 (4 "error" level: USB_DN, I2S_BCLK, I2S_LRCLK, SD_CLK in dense areas). Recommend a manual tidy of those vias in a human layout pass. |
+| EMC RP-001: signal vias without a GND return via within 1 mm | **Mitigated** | `route.py` places GND vias beside signal vias (45 added on the current board). 6 error/warning-level findings remain on dense nets (I2S_LRCLK, I2S_BCLK, I2S_DOUT, SD_CS, SD_CLK, USB_DN). Recommend a manual tidy of those vias in a human layout pass. |
+| EMC CK-003: I2S_BCLK within 4 mm of J5 | Accepted | The lamp lead carries DC/5 kHz PWM. BCLK runs over the solid In1 GND plane. Keep the lamp wires twisted and short. |
 | EMC ES-001: U6 far from J2 | Measurement artefact | The analyzer measures to J2's footprint origin. U6 sits beside J2's contact row. |
 | EMC GP-001 (SPK_P/N, BTN_EXT), CK-003 (LRCLK near J3), DC-001/003, SW-001 | Accepted / info | These are low-frequency or ferrite-filtered nets. The buck harmonics are noted for later EMC testing. Nothing here is a certification claim. |
 | Thermal | Skipped by the tool | It has no power data. Manual estimate: U2 dissipates about 0.25 W at 2 W out (TQFN EP with thermal vias); U3 about 0.05 W. |
@@ -53,6 +65,6 @@ kicad-happy is a second reviewer, not an electrical authority. A clean run doesn
 
 The full pipeline was re-run from a clean clone on 2026-11-28 and passed every gate (ERC 0, DRC 0 / 0 unconnected / 0 parity).
 `hardware/soundboard.kicad_sch` regenerates byte-identical. **Freerouting is not deterministic**: the same
-inputs gave 490 track segments where the committed board has 486. Treat the **committed**
+inputs gave 490 track segments where the board committed then had 486 (the current board, with the button lamp, has 530 segments and 160 vias). Treat the **committed**
 `hardware/soundboard.kicad_pcb` + `manufacturing/` (with `SHA256SUMS`) as the release candidate. Re-running
 `scripts/route.py` creates a new candidate that has to be reviewed again before ordering.

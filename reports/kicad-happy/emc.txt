@@ -5,11 +5,11 @@ EMC PRE-COMPLIANCE RISK ANALYSIS
 Target standard: fcc-class-b
 EMC risk score:  47.5/100
 
-Total findings:     33
+Total findings:     36
 Categories checked: 7
   error:       4
   warning:     12
-  info:        17
+  info:        20
 
 ------------------------------------------------------------
 Ground Plane Integrity
@@ -27,6 +27,19 @@ Ground Plane Integrity
     → Route this signal to avoid ground plane gaps, or fill the void. If a split is intentional, add a bridge capacitor across the gap.
 
   [warning] GP-001: Signal has partial reference plane gap
+    Net /BTN_LED_K has 92% reference plane coverage over 10.6mm of routing
+      . Return current must detour around the gap, creating a loop antenna.
+    Nets: /BTN_LED_K
+    → Route this signal to avoid ground plane gaps, or fill the void. If a split is intentional, add a bridge capacitor across the gap.
+
+  [warning] GP-001: Signal has partial reference plane gap
+    Net /BTN_LED_PWR has 92% reference plane coverage over 12.2mm of routi
+      ng. Return current must detour around the gap, creating a loop antenna
+      .
+    Nets: /BTN_LED_PWR
+    → Route this signal to avoid ground plane gaps, or fill the void. If a split is intentional, add a bridge capacitor across the gap.
+
+  [warning] GP-001: Signal has partial reference plane gap
     Net /SPK_P has 93% reference plane coverage over 16.0mm of routing. Re
       turn current must detour around the gap, creating a loop antenna.
     Nets: /SPK_P
@@ -41,13 +54,6 @@ Decoupling Effectiveness
     Components: U5, C19
     → Move decoupling cap closer to U5 power pins if layout permits.
 
-  [warning] DC-003: Decoupling cap C6 far from via
-    C6 is 4.2mm from the nearest via (~2.9nH connection inductance). Long 
-      traces between cap and via degrade high-frequency decoupling effective
-      ness.
-    Components: C6, U4
-    → Place a via directly adjacent to C6 pads. Use fat, short traces from cap pads to via.
-
 ------------------------------------------------------------
 Clock Routing Quality
 ------------------------------------------------------------
@@ -58,6 +64,14 @@ Clock Routing Quality
     Components: J3
     Nets: /I2S_LRCLK
     → Route /I2S_LRCLK away from J3, or add ground guard traces between the clock and connector.
+
+  [warning] CK-003: Clock /I2S_BCLK routed near connector J5
+    Clock net /I2S_BCLK passes within 4.0mm of connector J5. Clock harmoni
+      cs can couple to attached cables via proximity, increasing radiated em
+      issions.
+    Components: J5
+    Nets: /I2S_BCLK
+    → Route /I2S_BCLK away from J5, or add ground guard traces between the clock and connector.
 
 ------------------------------------------------------------
 Emission Estimates
@@ -79,32 +93,39 @@ Emission Estimates
 ------------------------------------------------------------
 Return Path Analysis
 ------------------------------------------------------------
-  [info] RP-001: Missing stitching via at layer transition: /SD_CS
-    Net /SD_CS has 4 layer transition(s) across B.Cu, F.Cu. 1 transition(s
+  [error] RP-001: Missing stitching via at layer transition: /I2S_LRCLK
+    Net /I2S_LRCLK has 4 layer transition(s) across B.Cu, F.Cu. 2 transiti
+      on(s) have no ground stitching via within 1.0mm. The return current mu
+      st find an alternate path, creating a loop antenna.
+    Nets: /I2S_LRCLK
+    → Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.
+
+  [warning] RP-001: Missing stitching via at layer transition: /SD_CS
+    Net /SD_CS has 4 layer transition(s) across B.Cu, F.Cu. 4 transition(s
       ) have no ground stitching via within 1.0mm. The return current must f
       ind an alternate path, creating a loop antenna.
     Nets: /SD_CS
     → Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.
 
   [error] RP-001: Missing stitching via at layer transition: /USB_DN
-    Net /USB_DN has 4 layer transition(s) across B.Cu, F.Cu. 3 transition(
+    Net /USB_DN has 4 layer transition(s) across B.Cu, F.Cu. 2 transition(
       s) have no ground stitching via within 1.0mm. The return current must 
       find an alternate path, creating a loop antenna.
     Nets: /USB_DN
     → Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.
 
   [info] RP-001: Missing stitching via at layer transition: /BOOT
-    Net /BOOT has 3 layer transition(s) across B.Cu, F.Cu. 1 transition(s)
+    Net /BOOT has 3 layer transition(s) across B.Cu, F.Cu. 2 transition(s)
        have no ground stitching via within 1.0mm. The return current must fi
       nd an alternate path, creating a loop antenna.
     Nets: /BOOT
     → Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.
 
-  [info] RP-001: Missing stitching via at layer transition: /EN
-    Net /EN has 3 layer transition(s) across B.Cu, F.Cu. 1 transition(s) h
-      ave no ground stitching via within 1.0mm. The return current must find
-       an alternate path, creating a loop antenna.
-    Nets: /EN
+  [info] RP-001: Missing stitching via at layer transition: /BUTTON
+    Net /BUTTON has 3 layer transition(s) across B.Cu, F.Cu. 1 transition(
+      s) have no ground stitching via within 1.0mm. The return current must 
+      find an alternate path, creating a loop antenna.
+    Nets: /BUTTON
     → Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.
 
   [info] RP-001: Missing stitching via at layer transition: /SD_MOSI
@@ -114,25 +135,39 @@ Return Path Analysis
     Nets: /SD_MOSI
     → Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.
 
-  [warning] RP-001: Missing stitching via at layer transition: /AMP_PWR_EN
-    Net /AMP_PWR_EN has 2 layer transition(s) across B.Cu, F.Cu. 2 transit
+  [info] RP-001: Missing stitching via at layer transition: /U0RXD
+    Net /U0RXD has 3 layer transition(s) across B.Cu, F.Cu. 2 transition(s
+      ) have no ground stitching via within 1.0mm. The return current must f
+      ind an alternate path, creating a loop antenna.
+    Nets: /U0RXD
+    → Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.
+
+  [info] RP-001: Missing stitching via at layer transition: /AMP_GAIN
+    Net /AMP_GAIN has 2 layer transition(s) across B.Cu, F.Cu. 1 transitio
+      n(s) have no ground stitching via within 1.0mm. The return current mus
+      t find an alternate path, creating a loop antenna.
+    Nets: /AMP_GAIN
+    → Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.
+
+  [info] RP-001: Missing stitching via at layer transition: /AMP_PWR_EN
+    Net /AMP_PWR_EN has 2 layer transition(s) across B.Cu, F.Cu. 1 transit
       ion(s) have no ground stitching via within 1.0mm. The return current m
       ust find an alternate path, creating a loop antenna.
     Nets: /AMP_PWR_EN
     → Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.
 
-  [warning] RP-001: Missing stitching via at layer transition: /AMP_SD
-    Net /AMP_SD has 2 layer transition(s) across B.Cu, F.Cu. 2 transition(
+  [info] RP-001: Missing stitching via at layer transition: /AMP_SD
+    Net /AMP_SD has 2 layer transition(s) across B.Cu, F.Cu. 1 transition(
       s) have no ground stitching via within 1.0mm. The return current must 
       find an alternate path, creating a loop antenna.
     Nets: /AMP_SD
     → Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.
 
-  [info] RP-001: Missing stitching via at layer transition: /BUTTON
-    Net /BUTTON has 2 layer transition(s) across B.Cu, F.Cu. 1 transition(
-      s) have no ground stitching via within 1.0mm. The return current must 
-      find an alternate path, creating a loop antenna.
-    Nets: /BUTTON
+  [info] RP-001: Missing stitching via at layer transition: /BTN_LED
+    Net /BTN_LED has 2 layer transition(s) across B.Cu, F.Cu. 1 transition
+      (s) have no ground stitching via within 1.0mm. The return current must
+       find an alternate path, creating a loop antenna.
+    Nets: /BTN_LED
     → Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.
 
   [info] RP-001: Missing stitching via at layer transition: /CC1
@@ -164,7 +199,7 @@ Return Path Analysis
     → Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.
 
   [error] RP-001: Missing stitching via at layer transition: /I2S_BCLK
-    Net /I2S_BCLK has 2 layer transition(s) across B.Cu, F.Cu. 2 transitio
+    Net /I2S_BCLK has 2 layer transition(s) across B.Cu, F.Cu. 1 transitio
       n(s) have no ground stitching via within 1.0mm. The return current mus
       t find an alternate path, creating a loop antenna.
     Nets: /I2S_BCLK
@@ -175,20 +210,6 @@ Return Path Analysis
       n(s) have no ground stitching via within 1.0mm. The return current mus
       t find an alternate path, creating a loop antenna.
     Nets: /I2S_DOUT
-    → Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.
-
-  [error] RP-001: Missing stitching via at layer transition: /I2S_LRCLK
-    Net /I2S_LRCLK has 2 layer transition(s) across B.Cu, F.Cu. 1 transiti
-      on(s) have no ground stitching via within 1.0mm. The return current mu
-      st find an alternate path, creating a loop antenna.
-    Nets: /I2S_LRCLK
-    → Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.
-
-  [info] RP-001: Missing stitching via at layer transition: /LED
-    Net /LED has 2 layer transition(s) across B.Cu, F.Cu. 1 transition(s) 
-      have no ground stitching via within 1.0mm. The return current must fin
-      d an alternate path, creating a loop antenna.
-    Nets: /LED
     → Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.
 
   [error] RP-001: Missing stitching via at layer transition: /SD_CLK
@@ -205,15 +226,8 @@ Return Path Analysis
     Nets: /SD_DAT1
     → Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.
 
-  [info] RP-001: Missing stitching via at layer transition: /SD_DAT2
-    Net /SD_DAT2 has 2 layer transition(s) across B.Cu, F.Cu. 1 transition
-      (s) have no ground stitching via within 1.0mm. The return current must
-       find an alternate path, creating a loop antenna.
-    Nets: /SD_DAT2
-    → Add a ground stitching via within 1.0mm of each signal via. Place the ground via adjacent to the signal via on the same pad cluster.
-
-  [warning] RP-001: Missing stitching via at layer transition: /SD_MISO
-    Net /SD_MISO has 2 layer transition(s) across B.Cu, F.Cu. 2 transition
+  [info] RP-001: Missing stitching via at layer transition: /SD_MISO
+    Net /SD_MISO has 2 layer transition(s) across B.Cu, F.Cu. 1 transition
       (s) have no ground stitching via within 1.0mm. The return current must
        find an alternate path, creating a loop antenna.
     Nets: /SD_MISO
@@ -234,6 +248,12 @@ ESD Protection Path
       ended: <10mm.
     Components: U6, J2
     → Move U6 closer to J2. The ESD current path from connector to TVS should be as short as possible.
+
+  [info] ES-002: Single ground via near ESD device U6
+    U6 (esd_ic) has 1 ground via within 3mm. Multiple parallel vias reduce
+       ground inductance. Two vias halve the inductance (~0.5nH → ~0.25nH).
+    Components: U6
+    → Add a second ground via near U6 for lower inductance.
 
 ------------------------------------------------------------
 Switching Regulator EMC
@@ -263,10 +283,10 @@ Switching Regulator EMC
 Highest-Risk Nets
 ------------------------------------------------------------
   /I2S_LRCLK: score 85.0/100 (2 findings: CK-003, RP-001)
+  /I2S_BCLK: score 85.0/100 (2 findings: CK-003, RP-001)
   /USB_DN: score 88.0/100 (1 findings: RP-001)
-  /I2S_BCLK: score 88.0/100 (1 findings: RP-001)
   /SD_CLK: score 88.0/100 (1 findings: RP-001)
-  /AMP_PWR_EN: score 97.0/100 (1 findings: RP-001)
+  /SD_CS: score 97.0/100 (1 findings: RP-001)
 
 ============================================================
 PRE-COMPLIANCE TEST PLAN
@@ -284,6 +304,7 @@ Frequency band priority:
 
 Interface risk ranking:
   J4 (unknown): risk 3/10 — General I/O
+  J5 (unknown): risk 3/10 — General I/O
   J2 (unknown): risk 3/10 — General I/O
   J1 (unknown): risk 3/10 — General I/O
   J3 (unknown): risk 3/10 — General I/O

@@ -1,4 +1,5 @@
-/* LED task: renders sb_led patterns (see sb_core/include/sb_led.h). */
+/* LED task: renders sb_led patterns (see sb_core/include/sb_led.h) and the
+ * button lamp (lamp.h). */
 #pragma once
 
 #include "esp_err.h"

@@ -3,6 +3,7 @@
 #include "board.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "lamp.h"
 
 #define LED_PERIOD_MS 10
 
@@ -15,9 +16,11 @@ static void led_task(void *arg)
     TickType_t wake = xTaskGetTickCount();
     for (;;) {
         portENTER_CRITICAL(&s_lock);
-        bool on = sb_led_state_level(&s_state, board_now_ms());
+        uint32_t now = board_now_ms();
+        bool on = sb_led_state_level(&s_state, now);
         portEXIT_CRITICAL(&s_lock);
         board_led_set(on);
+        lamp_render(now);
         vTaskDelayUntil(&wake, pdMS_TO_TICKS(LED_PERIOD_MS));
     }
 }

@@ -22,7 +22,7 @@ endif()
 
 enable_testing()
 
-foreach(t gesture random index power audio controller)
+foreach(t gesture random index power audio controller lamp)
     add_executable(test_${t} test_${t}.c)
     target_link_libraries(test_${t} PRIVATE sb_core)
     target_compile_options(test_${t} PRIVATE -Wall -Wextra -Werror)

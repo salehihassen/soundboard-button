@@ -14,6 +14,7 @@
 #include "esp_task_wdt.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "lamp.h"
 #include "led.h"
 #include "power_sense.h"
 #include "sb_audio.h"
@@ -131,6 +132,8 @@ static void try_mount(void)
         sb_random_reset(&s_rnd);
         if (storage_index()->count == 0) {
             led_flash(SB_LED_EMPTY_FOLDER);
+        } else if (CONFIG_SB_LAMP_READY_PULSE_MS > 0) {
+            lamp_pulse(CONFIG_SB_LAMP_READY_PULSE_MS); /* "ready" wink */
         }
     } else {
         storage_unmount();
@@ -409,7 +412,9 @@ static void handle_request(sb_request_t req)
 
         ESP_LOGI(TAG, "play %s", s_path);
         led_set_base(SB_LED_PLAYING);
+        lamp_set_playing(true);
         play_result_t r = play_file(s_path);
+        lamp_set_playing(false);
         led_set_base(idle_pattern());
         ESP_LOGI(TAG, "%s: %s", s_path, result_name(r));
 
