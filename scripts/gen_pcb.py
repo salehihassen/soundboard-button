@@ -6,7 +6,7 @@ Run with `kicad-python` (pcbnew bindings). Steps:
   2. load stock footprints, assign schematic links, fields and nets
   3. deterministic placement (PLACEMENT below), board outline, mounting holes
   4. stackup: F.Cu signal, In1.Cu GND plane, In2.Cu +3V3 plane, B.Cu signal + GND pour
-  5. hand-routed critical nets (scripts/critical_routes.py) are added as fixed tracks
+  5. a few hand-placed fixed tracks (FIXED_TRACKS) that the autorouter keeps
   6. save; routing of remaining nets is done by scripts/route.sh (Freerouting)
 
 The PCB is a generated artifact; change placement here, never by hand-editing
@@ -35,13 +35,14 @@ CORNER_R = 2.0
 PLACEMENT = {
     # MCU: antenna on top edge, Espressif keepout lies outside/above the board
     "U1": (140.0, 113.3, 0, "F"),
-    "C8": (127.0, 109.0, 90, "F"), "C9": (124.5, 109.0, 90, "F"),
+    "C9": (127.0, 109.0, 90, "F"), "C8": (124.5, 109.0, 90, "F"),
     "R6": (126.5, 117.0, 0, "F"), "C10": (126.5, 119.0, 0, "F"),
     "R7": (126.5, 121.0, 0, "F"),
     "SW2": (123.0, 130.0, 0, "F"), "SW3": (123.0, 135.5, 0, "F"),
 
     # USB-C on left edge, protection next to it
-    "J1": (104.0, 121.0, 270, "F"),
+    # Shell front 0.65 mm past the edge so plug overmolds clear the FR-4 (review F-04).
+    "J1": (103.0, 121.0, 270, "F"),
     "U5": (113.0, 124.0, 0, "F"),
     "D1": (111.5, 114.0, 0, "F"),
     "F1": (117.0, 117.0, 90, "F"),
@@ -49,13 +50,12 @@ PLACEMENT = {
     "R1": (111.0, 131.5, 0, "F"), "R2": (111.0, 133.5, 0, "F"),
     "R3": (115.5, 131.5, 0, "F"), "R4": (115.5, 133.5, 0, "F"),
 
-    # 3.3 V buck, bottom-left
-    # Hot loop: C1 bridges VIN (pin 3) and GND (pin 4) directly under U3.
-    "U3": (108.0, 146.0, 0, "F"),
-    "C1": (108.0, 149.4, 0, "F"), "C2": (104.6, 146.0, 90, "F"),
-    "C3": (108.0, 142.6, 0, "F"),
-    "L1": (113.6, 146.0, 0, "F"),
-    "C4": (118.6, 144.6, 90, "F"), "C5": (121.0, 144.6, 90, "F"),
+    # 3.3 V LDO, bottom-left (Rev C). Pins face the left edge, the tab (VOUT) faces right
+    # and is stitched to the In2 +3V3 plane for heat. C4 (C5 DNP) above the tab; C1/C2
+    # ~1 cm from VIN, which is fine for an LDO (only COUT sets loop stability).
+    "U3": (111.5, 146.0, 0, "F"),
+    "C1": (118.8, 149.8, 0, "F"), "C2": (118.8, 152.0, 0, "F"),
+    "C4": (117.0, 143.4, 90, "F"), "C5": (119.4, 143.4, 90, "F"),
 
     # Amp rail switch
     "U4": (147.0, 137.0, 0, "F"),
@@ -64,8 +64,9 @@ PLACEMENT = {
 
     # Amplifier + speaker, bottom-right
     "U2": (160.0, 145.0, 0, "F"),
-    "C13": (155.0, 140.0, 90, "F"), "C14": (157.5, 140.0, 90, "F"),
-    "C15": (152.0, 145.0, 90, "F"),
+    # C14 100 nF directly under VDD pins 7/8 (fixed fan-out below), C13 10 uF beside it.
+    "C14": (160.5, 149.3, 270, "F"), "C13": (162.4, 149.6, 270, "F"),
+    "C15": (156.0, 145.6, 90, "F"),  # 47 uF bulk, fixed 0.6 mm feed into the U2 VDD bar
     "R15": (155.5, 149.5, 0, "F"), "R16": (155.5, 151.5, 0, "F"),
     "R17": (164.5, 137.0, 0, "F"), "R18": (164.5, 139.0, 0, "F"),
     "FB1": (166.0, 143.5, 90, "F"), "FB2": (169.0, 143.5, 90, "F"),
@@ -79,32 +80,40 @@ PLACEMENT = {
     "R9": (153.0, 132.0, 90, "F"), "R10": (151.0, 132.0, 90, "F"),
     "R11": (155.0, 132.0, 90, "F"), "R12": (157.0, 135.0, 90, "F"),
     "R13": (159.0, 135.0, 90, "F"), "R14": (161.0, 135.0, 90, "F"),
-    "C11": (165.0, 131.0, 90, "F"), "C12": (167.5, 131.0, 90, "F"),
+    "C12": (159.1, 117.6, 90, "F"), "C11": (156.8, 117.6, 90, "F"),
 
     # Button / LED, bottom-middle
     "J4": (128.0, 151.0, 0, "F"),
     "D3": (134.5, 150.0, 90, "F"),
     "R19": (134.5, 145.0, 0, "F"), "R20": (138.0, 141.5, 90, "F"),
     "C18": (138.0, 145.5, 90, "F"),
-    "SW1": (139.5, 154.5, 0, "F"),
+    "SW1": (139.5, 154.5, 180, "F"),  # 180 deg: pin 2 pads on the BUTTON copper (see design.py)
     "R21": (129.5, 141.0, 0, "F"), "D2": (129.5, 143.5, 0, "F"),
 
     # Arcade button lamp, between SW1 and the amplifier; J5 beside J4/SW1 on the bottom edge
     "J5": (148.0, 151.0, 0, "F"),
     "R23": (142.6, 143.8, 0, "F"), "R24": (142.6, 145.4, 0, "F"),
     "Q1": (146.8, 144.4, 0, "F"),
-    "D4": (147.0, 148.0, 0, "F"),
-    "R25": (142.6, 147.4, 0, "F"), "R26": (142.6, 148.9, 0, "F"),
-    "F2": (144.4, 152.0, 90, "F"), "R27": (144.4, 155.6, 90, "F"),
+    "D4": (150.0, 146.5, 0, "F"),  # >= 3 mm from J5's through-hole pins (JLCDFM THT-to-SMD)
+    # Supply-select links 3 mm apart and labelled, so a bridge can't short +5V to +3V3 (F-05).
+    "R25": (141.9, 147.6, 0, "F"), "R26": (141.9, 150.6, 0, "F"),
+    "F2": (144.4, 152.2, 90, "F"), "R27": (144.4, 155.8, 90, "F"),
 
     # Mounting holes
     "H1": (104.0, 104.0, 0, "F"), "H2": (176.0, 104.0, 0, "F"),
     "H3": (104.0, 156.0, 0, "F"), "H4": (176.0, 156.0, 0, "F"),
 }
 
-# Test points on the bottom side in a 2.54 mm-pitch row for a pogo fixture.
+# Short silkscreen names for the test pads.
+TP_LABELS = {"VBUS": "VBUS", "+5V": "5V", "+3V3": "3V3", "GND": "GND", "EN": "EN", "BOOT": "BOOT",
+             "SD_CS": "CS", "I2S_BCLK": "BCK", "I2S_LRCLK": "LRC", "I2S_DOUT": "DIN",
+             "U0TXD": "TX", "U0RXD": "RX", "+5V_AMP": "5VA"}
+
+# Test points on the front (owner preference): a 5 x 3 grid in the open area under
+# the ESP32 module, between SW2/SW3 and the amp load switch. Label under each pad.
+TP_X0, TP_Y0, TP_DX, TP_DY, TP_COLS = 127.5, 129.8, 3.0, 3.4, 5
 for i, (ref, _net) in enumerate(design.TESTPOINTS):
-    PLACEMENT[ref] = (118.0 + 3.0 * i, 140.0 + 5.0 * (i % 2), 0, "B")
+    PLACEMENT[ref] = (TP_X0 + TP_DX * (i % TP_COLS), TP_Y0 + TP_DY * (i // TP_COLS), 0, "F")
 
 
 def mm(v):
@@ -204,16 +213,267 @@ def add_zone(board, layer, netname, priority=0, inset=0.0):
     return z
 
 
-def add_text(board, text, x, y, layer, size=1.0):
+def add_track(board, net, a, b, width, layer=pcbnew.F_Cu):
+    t = pcbnew.PCB_TRACK(board)
+    t.SetStart(a)
+    t.SetEnd(b)
+    t.SetWidth(mm(width))
+    t.SetLayer(layer)
+    t.SetNet(board.FindNet(net))
+    t.SetLocked(True)  # exported to Freerouting as fixed wiring
+    board.Add(t)
+
+
+def pad_pos(board, ref, num):
+    return [p for p in board.FindFootprintByReference(ref).Pads() if p.GetNumber() == num][0].GetPosition()
+
+
+def add_via(board, net, at, width=0.6, drill=0.3):
+    v = pcbnew.PCB_VIA(board)
+    v.SetPosition(at)
+    v.SetWidth(mm(width))
+    v.SetDrill(mm(drill))
+    v.SetNet(board.FindNet(net))
+    v.SetLocked(True)
+    board.Add(v)
+
+
+def add_ldo_heat_vias(board):
+    """LDO tab (pin 2 = +3V3) dissipates up to ~0.45 W: three vias in the tab tie
+    it to the In2 +3V3 plane, which spreads the heat (Rev C)."""
+    fp = board.FindFootprintByReference("U3")
+    tab = max((p for p in fp.Pads() if p.GetNumber() == "2"), key=lambda p: p.GetSize().x)
+    c = tab.GetPosition()
+    for dx in (-1.2, 0.0, 1.2):
+        add_via(board, "+3V3", pcbnew.VECTOR2I(c.x + mm(dx), c.y))
+
+
+MIN_DRILL_MM = 0.3       # JLC's base-price via option; 0.2 mm holes cost extra
+MIN_ANNULAR_MM = 0.13    # design_rules.json min_via_annular_width
+
+
+def fit_u2_thermal_vias(board):
+    """U2's library footprint has four 0.2 mm thermal vias at +/-0.365 mm in a
+    1.23 mm exposed pad. At 0.3 mm drill their rings stick out of the pad and leave
+    copper slivers (JLCDFM "pad spacing" Danger). Keep two, on the diagonal, as
+    0.3/0.6 mm vias fully inside the pad, with 0.25 mm between their rings."""
+    fp = board.FindFootprintByReference("U2")
+    c = fp.GetPosition()
+    vias = [p for p in fp.Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH and p.GetNumber() == "17"]
+    assert len(vias) == 4, "U2 footprint changed: revisit fit_u2_thermal_vias"
+    keep = sorted(vias, key=lambda p: (p.GetPosition().x - c.x) * (p.GetPosition().y - c.y))[:2]
+    for p in vias:
+        if p not in keep:
+            fp.Remove(p)
+    for p, (dx, dy) in zip(keep, ((0.3, -0.3), (-0.3, 0.3))):
+        p.SetPosition(pcbnew.VECTOR2I(c.x + mm(dx), c.y + mm(dy)))
+        p.SetDrillSize(pcbnew.VECTOR2I(mm(0.3), mm(0.3)))
+        p.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(mm(0.6), mm(0.6)))
+
+
+def fit_usb_c_slots(board, ref="J1", width_mm=0.65, ring_mm=0.225):
+    """JLCDFM flags plated slots under 0.65 mm wide, or shorter than twice their
+    width (JLC's capability page says 0.35 mm, but its DFM tool is stricter).
+    Widen J1's shell slots and grow the pads to keep a >= 0.2 mm copper ring."""
+    fp = board.FindFootprintByReference(ref)
+    for p in fp.Pads():
+        if p.GetDrillShape() != pcbnew.PAD_DRILL_SHAPE_OBLONG:
+            continue
+        dw, dl = p.GetDrillSize().x, p.GetDrillSize().y
+        w = max(dw, mm(width_mm))
+        ln = max(dl, 2 * w)
+        p.SetDrillSize(pcbnew.VECTOR2I(w, ln))
+        sz = p.GetSize(pcbnew.F_Cu)
+        p.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(max(sz.x, w + 2 * mm(ring_mm)), max(sz.y, ln + 2 * mm(ring_mm))))
+
+
+def widen_small_holes(board):
+    """Library thermal-via pads (U1 module GND pad, U2 TQFN exposed pad) use
+    0.2 mm drills. Open them to 0.3 mm, growing the pad only as far as the
+    annular-ring minimum needs. Positions are unchanged."""
+    changed = 0
+    for fp in board.GetFootprints():
+        for p in fp.Pads():
+            if p.GetAttribute() != pcbnew.PAD_ATTRIB_PTH or p.GetDrillSize().x >= mm(MIN_DRILL_MM):
+                continue
+            p.SetDrillSize(pcbnew.VECTOR2I(mm(MIN_DRILL_MM), mm(MIN_DRILL_MM)))
+            d = max(p.GetSize(pcbnew.F_Cu).x, mm(MIN_DRILL_MM + 2 * MIN_ANNULAR_MM))
+            p.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(d, d))
+            changed += 1
+    return changed
+
+
+def add_fixed_tracks(board):
+    """U2 VDD (pins 7/8, 0.5 mm pitch) to its 100 nF C14: 0.25 mm necks out of
+    the pads join a 0.6 mm bar that drops straight onto C14 (review F-03)."""
+    p7, p8 = pad_pos(board, "U2", "7"), pad_pos(board, "U2", "8")
+    pads = {p.GetNetname(): p.GetPosition() for p in board.FindFootprintByReference("C14").Pads()}
+    c = pads["/+5V_AMP"]
+    bar_y = p7.y + mm(1.06)
+    mid = pcbnew.VECTOR2I((p7.x + p8.x) // 2, bar_y)
+    assert bar_y < c.y < pads["GND"].y and abs(c.x - mid.x) < mm(0.05), \
+        "C14's +5V_AMP pad must be the upper pad, directly under pins 7/8"
+    for p in (p7, p8):
+        add_track(board, "/+5V_AMP", p, pcbnew.VECTOR2I(p.x, bar_y), 0.25)
+    add_track(board, "/+5V_AMP", pcbnew.VECTOR2I(p7.x, bar_y), pcbnew.VECTOR2I(p8.x, bar_y), 0.6)
+    add_track(board, "/+5V_AMP", mid, c, 0.6)
+    # Bulk C15 left of U2: its lower (+5V_AMP) pad drops to the bar line and runs
+    # under the NC pins 5/6 to the bar, so the router can't neck it down.
+    bulk = {p.GetNetname(): p.GetPosition() for p in board.FindFootprintByReference("C15").Pads()}
+    b = bulk["/+5V_AMP"]
+    assert bulk["GND"].y < b.y < bar_y, "C15's +5V_AMP pad must be its lower pad, above the bar line"
+    corner = pcbnew.VECTOR2I(b.x, bar_y)
+    add_track(board, "/+5V_AMP", b, corner, 0.6)
+    add_track(board, "/+5V_AMP", corner, pcbnew.VECTOR2I(p7.x, bar_y), 0.6)
+    # Feed from the load switch side: carry the 0.6 mm track out of the crowded
+    # area round U2 (the router necked it to 0.15 mm there) to open space at
+    # (153, 141), where the router picks it up toward U4.
+    west = pcbnew.VECTOR2I(corner.x - mm(3.0), bar_y)
+    north = pcbnew.VECTOR2I(west.x, bar_y - mm(6.5))
+    add_track(board, "/+5V_AMP", corner, west, 0.6)
+    add_track(board, "/+5V_AMP", west, north, 0.6)
+    # U2's GND pins (3, 11, 15; 0.25 mm pads at 0.5 mm pitch) tie straight inward to the
+    # GND exposed pad, whose vias reach the In1 plane. A 0.6 mm Power-class GND track
+    # can't enter those pins without necking, which the router no longer does.
+    ep = board.FindFootprintByReference("U2").GetPosition()
+    inside = mm(0.3)  # end 0.3 mm in from the EP centre on the pin's axis
+    for num in ("3", "11", "15"):
+        p = pad_pos(board, "U2", num)
+        dx, dy = p.x - ep.x, p.y - ep.y
+        end = (pcbnew.VECTOR2I(ep.x + (inside if dx > 0 else -inside), p.y) if abs(dx) > abs(dy)
+               else pcbnew.VECTOR2I(p.x, ep.y + (inside if dy > 0 else -inside)))
+        add_track(board, "GND", p, end, 0.25)
+
+
+SILK_MIN_WIDTH_MM = 0.16  # JLCPCB minimum is 0.15 and JLCDFM warns *at* 0.15; KiCad libraries use 0.12
+SILK_PAD_CLEARANCE_MM = 0.17  # JLCPCB pad/hole to silkscreen is 0.15; a little margin
+
+
+def add_text(board, text, x, y, layer, size=1.0, hjust=None, vjust=None):
+    """Board silkscreen text, with a no-via keepout under it so the autorouter
+    can't put a hole through the label (check_dfm.py enforces it)."""
     t = pcbnew.PCB_TEXT(board)
     t.SetText(text)
     t.SetPosition(pt(x, y))
     t.SetLayer(layer)
     t.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size)))
-    t.SetTextThickness(mm(0.15))
+    t.SetTextThickness(mm(SILK_MIN_WIDTH_MM))
     if layer == pcbnew.B_SilkS:
         t.SetMirrored(True)
+    if hjust is not None:
+        t.SetHorizJustify(hjust)
+    if vjust is not None:
+        t.SetVertJustify(vjust)
     board.Add(t)
+    bb = t.GetBoundingBox()
+    m = mm(0.2)
+    z = pcbnew.ZONE(board)
+    z.SetIsRuleArea(True)
+    z.SetDoNotAllowVias(True)
+    z.SetDoNotAllowTracks(False)
+    z.SetDoNotAllowPads(False)
+    z.SetDoNotAllowZoneFills(False)
+    z.SetDoNotAllowFootprints(False)
+    z.SetLayerSet(pcbnew.LSET.AllCuMask())
+    z.SetZoneName(f"no vias under text: {text.splitlines()[0][:24]}")
+    o = z.Outline()
+    o.NewOutline()
+    for cx, cy in ((bb.GetLeft() - m, bb.GetTop() - m), (bb.GetRight() + m, bb.GetTop() - m),
+                   (bb.GetRight() + m, bb.GetBottom() + m), (bb.GetLeft() - m, bb.GetBottom() + m)):
+        o.Append(int(cx), int(cy))
+    board.Add(z)
+
+
+def clean_silkscreen(board, clearance_mm=SILK_PAD_CLEARANCE_MM, step_mm=0.05):
+    """Keep footprint silkscreen >= clearance from pad copper and drilled holes
+    (JLCPCB: 0.15 mm). Line segments are trimmed where they come too close; other
+    shapes (circles, arcs, polygons) that come too close are dropped; reference
+    text that does is moved to the Fab layer. Run after routing, when the vias exist.
+    Returns (trimmed, dropped, refs moved)."""
+    clr = mm(clearance_mm)
+    pads = list(board.GetPads())
+    holes = [(v.GetPosition(), v.GetDrillValue() // 2) for v in board.GetTracks() if v.Type() == pcbnew.PCB_VIA_T]
+    holes += [(p.GetPosition(), max(p.GetDrillSize().x, p.GetDrillSize().y) // 2) for p in pads if p.HasHole()]
+    silk = (pcbnew.F_SilkS, pcbnew.B_SilkS)
+
+    def cu(layer):
+        return pcbnew.F_Cu if layer == pcbnew.F_SilkS else pcbnew.B_Cu
+
+    def clear(pt, layer, half_w):
+        return (not any(p.IsOnLayer(cu(layer)) and p.GetEffectiveShape(cu(layer)).Collide(pt, clr + half_w) for p in pads)
+                and not any((pt - c).EuclideanNorm() < r + clr + half_w for c, r in holes))
+
+    def shape_clear(it):
+        sh = it.GetEffectiveShape(it.GetLayer())
+        L = cu(it.GetLayer())
+        return (not any(p.IsOnLayer(L) and sh.Collide(p.GetEffectiveShape(L), clr) for p in pads)
+                and not any(sh.Collide(c, r + clr) for c, r in holes))
+
+    trimmed = dropped = moved = 0
+    for fp in board.GetFootprints():
+        for g in list(fp.GraphicalItems()):
+            if g.GetLayer() not in silk:
+                continue
+            if isinstance(g, pcbnew.PCB_TEXT):
+                if not shape_clear(g):
+                    g.SetLayer(pcbnew.F_Fab if g.GetLayer() == pcbnew.F_SilkS else pcbnew.B_Fab)
+                    moved += 1
+                continue
+            if shape_clear(g):
+                continue
+            if g.GetShape() != pcbnew.SHAPE_T_SEGMENT:
+                fp.Remove(g)
+                dropped += 1
+                continue
+            a, b2 = g.GetStart(), g.GetEnd()
+            n = max(1, int((b2 - a).EuclideanNorm() / mm(step_mm)))
+            pts = [pcbnew.VECTOR2I(a.x + (b2.x - a.x) * k // n, a.y + (b2.y - a.y) * k // n) for k in range(n + 1)]
+            ok = [clear(pt, g.GetLayer(), g.GetWidth() // 2) for pt in pts]
+            runs, start = [], None
+            for k, good in enumerate(ok + [False]):
+                if good and start is None:
+                    start = k
+                elif not good and start is not None:
+                    if k - 1 > start and (pts[k - 1] - pts[start]).EuclideanNorm() >= mm(0.3):
+                        runs.append((pts[start], pts[k - 1]))
+                    start = None
+            for s0, s1 in runs:
+                seg = pcbnew.PCB_SHAPE(fp)
+                seg.SetShape(pcbnew.SHAPE_T_SEGMENT)
+                seg.SetLayer(g.GetLayer())
+                seg.SetWidth(g.GetWidth())
+                seg.SetStart(s0)
+                seg.SetEnd(s1)
+                fp.Add(seg)
+            fp.Remove(g)
+            trimmed += 1
+        for t in (fp.Reference(), fp.Value()):
+            if t.IsVisible() and t.GetLayer() in silk and not shape_clear(t):
+                t.SetLayer(pcbnew.F_Fab if t.GetLayer() == pcbnew.F_SilkS else pcbnew.B_Fab)
+                moved += 1
+    return trimmed, dropped, moved
+
+
+def widen_thin_silk(board):
+    """Raise library footprint silkscreen strokes to SILK_MIN_WIDTH_MM."""
+    w = mm(SILK_MIN_WIDTH_MM)
+    n = 0
+    for fp in board.GetFootprints():
+        for g in fp.GraphicalItems():
+            if g.GetLayer() not in (pcbnew.F_SilkS, pcbnew.B_SilkS):
+                continue
+            if isinstance(g, pcbnew.PCB_TEXT):
+                if g.GetTextThickness() < w:
+                    g.SetTextThickness(w)
+                    n += 1
+            elif 0 < g.GetWidth() < w:
+                g.SetWidth(w)
+                n += 1
+        for t in (fp.Reference(), fp.Value()):
+            if t.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS) and t.GetTextThickness() < w:
+                t.SetTextThickness(w)
+                n += 1
+    return n
 
 
 def main():
@@ -267,10 +527,16 @@ def main():
             n = pin_net.get((ref, pad.GetNumber()))
             if n:
                 pad.SetNet(netinfo[n])
-            if pad.GetNumber() == "SH" or (ref in ("J3", "J4", "J5") and n == "GND"):
+            if pad.GetNumber() == "SH" or (ref in ("J3", "J4", "J5", "U2") and n == "GND"):
                 # Connector shells and off-board wire GND pins: solid zone connection
                 # (mechanical + ESD path; routed tracks can't starve their thermal spokes).
                 pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+        if ref == "J1":
+            # The shell overhangs the board edge (F-04): drop body silk that would
+            # print past the edge; F.Fab keeps the full outline.
+            for item in list(fp.GraphicalItems()):
+                if item.GetLayer() == pcbnew.F_SilkS and item.GetBoundingBox().GetLeft() < mm(X0 + 1.5):
+                    fp.Remove(item)
         refobj = fp.Reference()
         refobj.SetTextSize(pcbnew.VECTOR2I(mm(0.8), mm(0.8)))
         refobj.SetTextThickness(mm(0.12))
@@ -287,11 +553,30 @@ def main():
     # Outer-layer GND pours are added by route.py after autorouting, so the
     # router must give every GND pad its own via to the In1 plane.
 
-    add_text(board, "SOUNDBOARD REV1 2026-11", 118.0, 158.3, pcbnew.F_SilkS, 0.9)
-    add_text(board, "TEST PADS - NOT BENCH VALIDATED", 140.0, 136.0, pcbnew.B_SilkS, 0.8)
+    add_text(board, "SOUNDBOARD REV C 2026-11", 118.0, 158.3, pcbnew.F_SilkS, 0.9)
+    add_text(board, "REV C - NOT BENCH VALIDATED", 140.0, 136.0, pcbnew.B_SilkS, 0.8)
+    # Owner's text (added by hand in KiCad, 2026-11-29): left/bottom anchored.
+    add_text(board, "Made on Earth by \nhumans... and AI.", 164.5, 131.5, pcbnew.F_SilkS, 1.0,
+             hjust=pcbnew.GR_TEXT_H_ALIGN_LEFT, vjust=pcbnew.GR_TEXT_V_ALIGN_BOTTOM)
     add_text(board, "SPK: BTL - NO PIN IS GND", 166.0, 158.6, pcbnew.F_SilkS, 0.8)
-    add_text(board, "J5 LAMP +-", 149.0, 158.6, pcbnew.F_SilkS, 0.8)
+    add_text(board, "J5 LAMP", 142.9, 158.6, pcbnew.F_SilkS, 0.8)
+    add_text(board, "+", 148.0, 158.6, pcbnew.F_SilkS, 0.8)   # J5 pin 1
+    add_text(board, "-", 150.0, 158.6, pcbnew.F_SilkS, 0.8)   # J5 pin 2
+    # Supply-select links (refs are on F.Fab): rail name beside each footprint.
+    add_text(board, "5V", 139.4, 147.6, pcbnew.F_SilkS, 0.8)    # R25
+    add_text(board, "3V3", 139.0, 150.6, pcbnew.F_SilkS, 0.8)   # R26 (DNP)
+    add_text(board, "FIT 1", 141.9, 149.1, pcbnew.F_SilkS, 0.8)
     add_text(board, "LAMP: R25=5V OR R26=3V3, NOT BOTH", 140.0, 157.5, pcbnew.B_SilkS, 0.8)
+    # Test-pad names on the front silkscreen, under each pad.
+    for ref, net in design.TESTPOINTS:
+        x, y, _r, _s = PLACEMENT[ref]
+        add_text(board, TP_LABELS.get(net, net), x, y + 1.45, pcbnew.F_SilkS, 0.8)
+    add_fixed_tracks(board)
+    add_ldo_heat_vias(board)
+    fit_u2_thermal_vias(board)
+    fit_usb_c_slots(board)
+    print(f"widened {widen_small_holes(board)} thermal-via pads to {MIN_DRILL_MM} mm drill")
+    print(f"widened {widen_thin_silk(board)} silkscreen strokes to {SILK_MIN_WIDTH_MM} mm")
 
     board.Save(OUT)
     # pcbnew rewrites the .kicad_pro of the board it loaded; restore the

@@ -271,6 +271,22 @@ static void test_led_patterns(void)
     CHECK_EQ(s.overlay, SB_LED_OFF);
 }
 
+/* Regression (review F-06): flashing a persistent pattern (NO_CARD on a press
+ * without a card) must end, so READY/PLAYING show again afterwards. */
+static void test_persistent_overlay_expires(void)
+{
+    static const sb_led_pattern_id_t persistent[] = {SB_LED_NO_CARD, SB_LED_CARD_ERROR};
+    for (size_t i = 0; i < sizeof persistent / sizeof persistent[0]; i++) {
+        sb_led_state_t s;
+        sb_led_state_init(&s, SB_LED_NO_CARD, 0);
+        sb_led_flash(&s, persistent[i], 100);
+        sb_led_set_base(&s, SB_LED_READY, 200); /* card inserted meanwhile */
+        (void)sb_led_state_level(&s, 100 + 30000);
+        CHECK_EQ(s.overlay, SB_LED_OFF);
+        CHECK(sb_led_state_level(&s, 100 + 30001)); /* READY = solid on */
+    }
+}
+
 int main(void)
 {
     RUN(test_slot_latest_wins);
@@ -281,5 +297,6 @@ int main(void)
     RUN(test_gesture_during_playback_interrupts);
     RUN(test_burst_while_busy_keeps_only_latest);
     RUN(test_led_patterns);
+    RUN(test_persistent_overlay_expires);
     DONE();
 }

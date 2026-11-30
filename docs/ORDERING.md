@@ -35,24 +35,23 @@ These are mainstream boards from US stock (Adafruit, DigiKey, Mouser), usually d
 - Speaker, button, wires, and a small perfboard to make it permanent
 
 One set per gift costs roughly $25-35, more than the custom PCB. In exchange it doesn't depend on
-an untested board arriving in time. If the Rev 1 PCB works, the Rev 0 parts become dev hardware.
+an untested board arriving in time. If the Rev C PCB works, the Rev 0 parts become dev hardware.
 
 ## Component availability (LCSC snapshot 2026-11-28, `reports/stock.csv`)
 
-The parts cost is about $12.90 per board at qty-5 LCSC prices, excluding PCB, speaker, button and SD card.
+The parts cost is about $12 per board at qty-5 LCSC prices, excluding PCB, speaker, button and SD card.
 
 | Part | Status | Action |
 |---|---|---|
-| **AP63203WU-7** (U3, 3.3 V buck) | **LCSC shows 0 in stock.** Web listings suggest stock elsewhere; DigiKey/Mouser couldn't be checked automatically | **Buy from DigiKey or Mouser.** Check stock at checkout. If it's unavailable everywhere, tell me and I'll swap the buck (needs a re-route; ~1 h of agent time). |
-| SWPA4030S3R9MT (L1, 3.9 µH) | LCSC: only 10 in stock (APSWPA4030S3R9MTF) | Buy enough at LCSC now, or use any shielded 4×4 mm 3.9 µH with Isat ≥ 2.5 A and the same pad layout (e.g. another SWPA4030 source). |
+| **LDL1117S33R** (U3, 3.3 V LDO, SOT-223) | Rev C: LCSC C435835 ~42k, Mouser ~729k (2026-11-29) | fine. It replaces the AP63203WU-7 buck, which had no stock anywhere (Mouser lead time 224 days). The LDO also removed L1 and C3. |
 | PTS810 tact switches (SW1-3) | LCSC 857 in stock | fine |
 | ESP32-S3-WROOM-1-N8R8 | LCSC ~10k | fine |
-| PESD3V3S1UL (D3), 1206L150THYR (F1) | Not listed at LCSC | DigiKey/Mouser (both standard parts) |
+| PESD3V3L1BA,115 (D3, SOD-323) | LCSC C54334012 in stock | fine. It replaces PESD3V3S1UL, which is the SOD882 package and wouldn't fit the pads (Gemini review F-01) |
+| BSMD1206-150-6V (F1, 1.5 A PTC) | LCSC C883132 ~29k | fine. Rev 1 listed 1206L150THYR, which is not a real Littelfuse part number; the Mouser equivalent is 1206L150THWR (~58k) |
 | Lamp parts: AO3400A (Q1), JK-SMD0805-020-30V (F2), 0805 0R (R27) | LCSC in stock (hundreds of thousands) | fine |
 | Everything else | LCSC in stock (thousands) | fine |
 
-Suggested split: **DigiKey or Mouser** for U3, D3, F1 (plus spares). **LCSC** for everything
-else (the lcsc column in `manufacturing/soundboard-bom.csv`). Order 2-3 spares of every
+Rev C: **everything is at LCSC**, so one order covers it (the lcsc column in `manufacturing/soundboard-bom.csv`). Order 2-3 spares of every
 0603 passive and of U2 and U3 in case one is lost or damaged during hand assembly.
 
 ## Off-board parts (order now; fast shipping)
@@ -74,14 +73,17 @@ Exact SKUs haven't been chosen. Check that each one fits the board's specs:
 - Order a **stainless stencil** with the PCB (JLC "SMT stencil", framework optional) and use
   paste with a hotplate or hot air. Two parts are hard to solder with an iron alone:
   - **U2 MAX98357A TQFN-16, 3×3 mm, 0.5 mm pitch, exposed pad.** The pad must be soldered (GND and heat). Use paste and reflow.
+    The four 0.3 mm thermal vias under the pad are open on top, so a little paste wicks into them. Inspect the joint after reflow.
+  - **J1 USB-C:** its rear shield stakes are shorter than the 1.6 mm board is thick. After reflowing the 16 SMD pins, flood all four
+    shield slots with solder from both sides so the connector can't lift when you unplug the cable.
   - **J1 USB-C (16 pins, fine pitch) and U1's ground pad.** Reflow, then inspect for bridges.
-- Assembly order: U3, L1, C1-C5 (3V3 rail) → power up and check 3.3 V → U1 → USB enumerate →
+- Assembly order: U3, C1, C2, C4, C5 (3V3 rail) → power up and check 3.3 V → U1 → USB enumerate →
   J2, U6, SD passives → U4, U2, amp passives → connectors. See `docs/BRINGUP.md`.
-- DNP (leave empty): C16, C17, C18, R18, R26. **Fit exactly one of R25 (5 V lamp) or R26 (3.3 V lamp).**
+- DNP (leave empty): C5, C16, C17, C18, R18, R26. **Fit exactly one of R25 (5 V lamp) or R26 (3.3 V lamp).**
 
 ## JLCPCB settings (bare PCB)
 
-Upload `manufacturing/soundboard-gerbers.zip`.
+Upload `manufacturing/soundboard-gerbers.zip` (written by `scripts/export.sh`; not committed).
 
 | Setting | Value |
 |---|---|
@@ -89,7 +91,7 @@ Upload `manufacturing/soundboard-gerbers.zip`.
 | Dimensions | 80 × 60 mm (auto-detected) |
 | Thickness | 1.6 mm |
 | Stackup | JLC04161H-7628 (or the default 4-layer). Impedance control isn't required (USB Full-Speed). |
-| Min via hole | 0.2 mm (thermal vias under U2). Standard pricing covers ≥0.2 mm on 4-layer |
+| Min via hole size | **0.3mm/(0.4/0.45mm)** (the default; the board's smallest hole is 0.3 mm) |
 | Surface finish | **ENIG** recommended for the fine-pitch TQFN/USB-C pads (HASL lead-free also OK) |
 | Copper | outer 1 oz |
 | Via covering | Tented (default) |

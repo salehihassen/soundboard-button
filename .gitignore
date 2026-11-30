@@ -15,3 +15,20 @@ __pycache__/
 .direnv/
 firmware/sdkconfig
 analysis/
+hardware/.history/
+manufacturing/*.zip
+
+# Generated outputs: rebuild with `nix develop .#hardware -c ./scripts/export.sh`
+# (or scripts/all.sh). Not tracked, because each regeneration rewrites them
+# (timestamps, STEP), which bloats diffs.
+manufacturing/
+hardware/bom.csv
+hardware/*.pdf
+reports/erc.rpt
+reports/drc.rpt
+reports/kicad-version.txt
+reports/kicad-happy/
+reports/stock.csv
+reports/*.log
+# Kept on purpose: hardware/*.kicad_{sch,pcb,pro} (design sources),
+# firmware/main/pinmap.h (the build requires it checked in), reports/*.md.

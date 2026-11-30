@@ -16,6 +16,10 @@ static const uint16_t s_code5[] = {ON, OFF, ON, OFF, ON, OFF, ON, OFF, ON, GAP};
 
 #define STEPS(a) (a), (uint8_t)(sizeof(a) / sizeof((a)[0]))
 
+/* Rounds shown when a persistent (repeat-forever) pattern is flashed as an
+ * overlay, e.g. "no card" on a button press: an overlay must always end. */
+#define OVERLAY_ROUNDS 2
+
 static const sb_led_pattern_t s_patterns[SB_LED_PATTERN_COUNT] = {
     [SB_LED_OFF] = {NULL, 0, 0, false},
     [SB_LED_BOOT] = {STEPS(s_boot), 0, false},
@@ -107,7 +111,11 @@ bool sb_led_state_level(sb_led_state_t *s, uint32_t now_ms)
 {
     if (s->overlay != SB_LED_OFF) {
         bool done;
-        bool level = sb_led_level(sb_led_pattern(s->overlay), now_ms - s->overlay_start_ms, &done);
+        sb_led_pattern_t once = *sb_led_pattern(s->overlay);
+        if (once.repeats == 0) {
+            once.repeats = OVERLAY_ROUNDS;
+        }
+        bool level = sb_led_level(&once, now_ms - s->overlay_start_ms, &done);
         if (!done) {
             return level;
         }

@@ -89,13 +89,31 @@ esp_err_t audio_out_write(const int16_t *stereo, size_t frames)
                              pdMS_TO_TICKS(WRITE_TIMEOUT_MS));
 }
 
-void audio_out_end(void)
+void audio_out_end(bool drain)
 {
+    if (drain) {
+        /* Once a full ring of zeros is queued, the real audio has played. */
+        for (int i = 0; i < DMA_DESC_NUM; i++) {
+            size_t written;
+            if (i2s_channel_write(s_tx, s_zeros, sizeof(s_zeros), &written, pdMS_TO_TICKS(WRITE_TIMEOUT_MS)) != ESP_OK) {
+                break;
+            }
+        }
+        board_amp_mute();
+        return;
+    }
     board_amp_mute();
-    for (int i = 0; i < DMA_DESC_NUM; i++) {
-        size_t written;
-        if (i2s_channel_write(s_tx, s_zeros, sizeof(s_zeros), &written, pdMS_TO_TICKS(WRITE_TIMEOUT_MS)) != ESP_OK) {
+    /* Stop the channel (BCLK and LRCLK together, amp already muted), preload
+     * zeros into every DMA buffer, and restart: < 1 ms instead of one ring. */
+    if (i2s_channel_disable(s_tx) != ESP_OK) {
+        return;
+    }
+    size_t loaded;
+    do {
+        loaded = 0;
+        if (i2s_channel_preload_data(s_tx, s_zeros, sizeof(s_zeros), &loaded) != ESP_OK) {
             break;
         }
-    }
+    } while (loaded == sizeof(s_zeros));
+    i2s_channel_enable(s_tx);
 }

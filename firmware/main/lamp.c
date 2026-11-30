@@ -13,7 +13,7 @@
 #define LAMP_CHANNEL LEDC_CHANNEL_0
 #define LAMP_MODE LEDC_LOW_SPEED_MODE
 #define LAMP_RES LEDC_TIMER_10_BIT
-#define LAMP_DUTY_MAX ((1u << 10) - 1u)
+#define LAMP_DUTY_MAX (1u << 10) /* LEDC accepts 2^bits = constant high */
 
 static const char *TAG = "lamp";
 

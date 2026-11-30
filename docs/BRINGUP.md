@@ -13,7 +13,9 @@ Measure differentially, or measure each output against GND with only the probe t
 - [ ] Visual check against `manufacturing/render-top.png`. Board ID and orientation look correct.
 - [ ] Resistance from VBUS, +5V, +3V3 and +5V_AMP (test pads TP1/TP2/TP3/TP13) to GND (TP4): open, no shorts.
 
-## 1. Power stage only (U3, L1, C1-C5, F1, D1, C19, J1)
+## 1. Power stage only (U3, C1, C2, C4, C5, F1, D1, C19, J1)
+
+Rev C: U3 is an LDO (LDL1117S33R). Under load it runs warm (about +20 °C), which is normal. If you have a scope, check +3V3 for ringing at boot and when an SD card is inserted; ringing means the output capacitance needs another look (leave C5 empty).
 
 - [ ] Inspect the solder joints and check for shorts on J1 pins.
 - [ ] Supply 5.0 V through J1 (a USB-C breakout or meter) with a **100 mA** current limit.
@@ -53,6 +55,7 @@ Measure differentially, or measure each output against GND with only the probe t
 - [ ] Lamp is off at power-up and during reset (hold SW2): R24 keeps Q1 off.
 - [ ] Card ready: one short flash. Playing: lamp on. After the sound ends: fades out over about 0.4 s.
 - [ ] Record the lamp current (meter in series with J5 pin 1) at 100 %: it must stay well under F2's 200 mA hold. Note the bulb and supply in `reports/bench/`.
+  F2 can be up to 4.5 Ω, so a 150 mA lamp on the 3.3 V supply loses about 0.7 V across it. Bright 3.3 V lamps may look dim; prefer the 5 V supply.
 - [ ] Bare LED with no built-in resistor (or a 12 V bulb on 5 V): fit R27 = (supply − LED forward voltage) / desired current, 0805 rated 0.125 W. Example: 5 V supply, 3.0 V white LED, 15 mA gives 133 Ω, so fit 130 Ω.
 
 ## 6. Acceptance test matrix (handoff §7)

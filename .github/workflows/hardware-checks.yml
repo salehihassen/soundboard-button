@@ -1,0 +1,65 @@
+name: Hardware checks
+
+# ERC, DRC, schematic/PCB parity and hand schematic vs scripts/design.py,
+# using the same pinned KiCad (flake.lock) as local development. Then board
+# previews (schematic PDF, 2D layout, 3D renders) as an artifact, and on PRs
+# as a comment.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kicad:
+    name: ERC / DRC / parity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      - name: Run hardware checks
+        run: nix develop .#ci --command ./scripts/check_hardware.sh
+      - name: Upload ERC/DRC reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kicad-reports
+          path: |
+            reports/erc.rpt
+            reports/drc.rpt
+          if-no-files-found: ignore
+
+  previews:
+    name: Board previews
+    needs: kicad
+    if: ${{ !cancelled() }}  # previews help most when the checks fail
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write        # push images to the ci-previews branch
+      pull-requests: write   # post/update the preview comment
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      - name: Render previews
+        run: nix develop .#ci-render --command ./scripts/render_previews.sh build/previews
+      - name: Upload previews
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: board-previews
+          path: build/previews/
+      - name: Post previews on the PR
+        # Same-repo PRs only: a fork's token can't push or comment.
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: .github/scripts/publish-pr-previews.sh "$PR_NUMBER" "$HEAD_SHA" build/previews

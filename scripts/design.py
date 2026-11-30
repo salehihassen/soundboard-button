@@ -1,4 +1,4 @@
-"""Authoritative electrical design for the soundboard Rev 1 board.
+"""Authoritative electrical design for the soundboard Rev C board.
 
 Every component, its library symbol/footprint, orderable part and pin-to-net
 connections live here. scripts/gen_schematic.py turns this into the native
@@ -10,7 +10,8 @@ MCU pin nets come from hardware/pinmap.json.
 Datasheet references (see hardware/datasheets/MANIFEST.md):
   MAX98357A (Maxim 19-6779 Rev 7): pin table p15, SD_MODE Tables 5/6 p19, gain Table 8,
     abs max BCLK/LRCLK/DIN -0.3..+6V, other pins -0.3..VDD+0.3V
-  AP63203 (Diodes DS41326 Rev 3-2): Table 2 -> L 3.9uH, CIN 10uF, COUT 2x22uF, CBST 100nF
+  LDL1117 (ST DocID030319): SOT-223 1 GND / 2,tab VOUT / 3 VIN; suggested CIN 1uF, COUT 4.7uF ceramic;
+    stable region characterised for COUT 1-22 uF, ESR ~0.02-10 ohm (Fig. 20); thetaJA 56 C/W
   TPS22917 (TI SLVSDW8B): pins Table 6-1, CT cap to VIN, QOD via external R to VOUT
   ESP32-S3-WROOM-1 datasheet v1.8: pin table; N8R8 uses IO35-37 for octal PSRAM
   ESP32-S3 hardware design guidelines: CHIP_PU RC 10k/1uF, 3V3 22uF+0.1uF
@@ -107,32 +108,35 @@ PARTS = [
          (83.82, 33.02, 0), mpn="USBLC6-2SC6", manufacturer="STMicroelectronics", lcsc="C7519",
          description="USB2.0 D+/D- ESD protection"),
     Part("D1", "Device:D_Zener", "SMF5.0A", "Diode_SMD:D_SOD-123F",
-         {"1": "VBUS", "2": "GND"}, (50.8, 99.06, 270), mpn="SMF5.0A", manufacturer="Littelfuse",
+         {"1": "VBUS", "2": "GND"}, (50.8, 99.06, 270), mpn="SMF5.0A", manufacturer="TECH PUBLIC (Littelfuse SMF5.0A equivalent)",
          lcsc="C2905637", description="VBUS TVS, unidirectional 5.0V standoff"),
     C("C19", "100nF", "VBUS", "GND", (119.38, 99.06, 0), mpn="CL10B104KB8NNNC", lcsc="C1591",
       desc="VBUS HF bypass at connector (keeps total VBUS capacitance < 10uF)"),
     Part("F1", "Device:Polyfuse", "1.5A", "Fuse:Fuse_1206_3216Metric",
-         {"1": "VBUS", "2": "+5V"}, (109.22, 50.8, 90), mpn="1206L150THYR", manufacturer="Littelfuse",
-         lcsc="", description="PTC resettable fuse 1.5A hold, 6V, 1206"),
+         {"1": "VBUS", "2": "+5V"}, (109.22, 50.8, 90), mpn="BSMD1206-150-6V", manufacturer="BHFUSE",
+         lcsc="C883132", description="PTC resettable fuse 1.5A hold / 3A trip, 6V, 1206 "
+         "(Rev C: Littelfuse 1206L150THWR is the Mouser equivalent)"),
 
-    # ---------------- 3.3 V buck (AP63203, datasheet Table 2) ----------------
-    Part("U3", "Regulator_Switching:AP63203WU", "AP63203WU-7", "Package_TO_SOT_SMD:TSOT-23-6",
-         {"3": "+5V", "2": "+5V", "4": "GND", "5": "SW_3V3", "6": "BST_3V3", "1": "+3V3"},
-         (55.88, 157.48, 0), mpn="AP63203WU-7", manufacturer="Diodes Inc.", lcsc="C780769",
-         description="2A sync buck, fixed 3.3V, 3.8-32V in"),
+    # ---------------- 3.3 V LDO (LDL1117, Rev C) ----------------
+    # Rev C: the AP63203 buck went 0-stock everywhere (Mouser lead 224 days, Nov 2026).
+    # No radios are enabled, so the 3V3 load is ~250 mA worst case (S3 + PSRAM + SD):
+    # (5.0 - 3.3) V x 0.25 A = 0.43 W, fine for SOT-223 with its tab stitched to the
+    # In2 +3V3 plane. Removes L1/C3 and the switch node. AMS1117 symbol: same
+    # SOT-223 pinout (1 GND, 2/tab VOUT, 3 VIN).
+    Part("U3", "Regulator_Linear:AMS1117-3.3", "LDL1117S33R", "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+         {"1": "GND", "2": "+3V3", "3": "+5V"},
+         (55.88, 157.48, 0), mpn="LDL1117S33R", manufacturer="STMicroelectronics", lcsc="C435835",
+         description="1.2A LDO, fixed 3.3V, 18V max in, ceramic-cap stable"),
     C("C1", "10uF", "+5V", "GND", (20.32, 160.02, 0), fp=C0805, mpn="CL21A106KAYNNNE", lcsc="C15850",
-      desc="Buck input 10uF 25V X5R 0805 (keeps VBUS bulk under USB 10uF limit after DC bias)"),
+      desc="LDO input 10uF 25V X5R 0805 (keeps VBUS bulk under USB 10uF limit after DC bias)"),
     C("C2", "100nF", "+5V", "GND", (30.48, 160.02, 0), mpn="CL10B104KB8NNNC", lcsc="C1591",
-      desc="Buck input HF bypass"),
-    C("C3", "100nF", "BST_3V3", "SW_3V3", (78.74, 139.7, 0), mpn="CL10B104KB8NNNC", lcsc="C1591",
-      desc="Bootstrap capacitor SW-BST"),
-    Part("L1", "Device:L", "3.9uH", "Inductor_SMD:L_Sunlord_SWPA4030S",
-         {"1": "SW_3V3", "2": "+3V3"}, (99.06, 154.94, 90), mpn="SWPA4030S3R9MT",
-         manufacturer="Sunlord", lcsc="C5363796", description="Power inductor 3.9uH, 4x4x3mm, Isat>2A"),
-    C("C4", "22uF", "+3V3", "GND", (111.76, 160.02, 0), fp=C0805, mpn="CL21A226MAQNNNE", lcsc="C45783",
-      desc="Buck output 22uF 25V X5R 0805"),
+      desc="LDO input HF bypass"),
+    # LDL1117 stability is characterised for COUT 1-22 uF (DocID030319 Fig. 20/21). With C8 22u and
+    # C11 10u already on the rail, C4 is 10u and C5 is DNP: ~42 uF nominal, ~25 uF at 3.3 V bias.
+    C("C4", "10uF", "+3V3", "GND", (111.76, 160.02, 0), fp=C0805, mpn="CL21A106KAYNNNE", lcsc="C15850",
+      desc="LDO output 10uF 25V X5R 0805, at the LDO"),
     C("C5", "22uF", "+3V3", "GND", (119.38, 160.02, 0), fp=C0805, mpn="CL21A226MAQNNNE", lcsc="C45783",
-      desc="Buck output 22uF 25V X5R 0805"),
+      dnp=True, desc="DNP: extra LDO output cap, only if bench shows droop and stays stable"),
 
     # ---------------- Amplifier load switch (TPS22917) ----------------
     Part("U4", "Power_Management:TPS22917DBV", "TPS22917DBVR", "Package_TO_SOT_SMD:SOT-23-6",
@@ -242,17 +246,20 @@ PARTS = [
          "Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal",
          {"1": "BTN_EXT", "2": "GND"}, (205.74, 215.9, 0), mpn="S2B-PH-K-S", manufacturer="JST",
          lcsc="C173752", description="Off-board momentary button"),
-    Part("D3", "Device:D_Zener", "PESD3V3S1UL", "Diode_SMD:D_SOD-323",
-         {"1": "BTN_EXT", "2": "GND"}, (226.06, 231.14, 270), mpn="PESD3V3S1UL,315", manufacturer="Nexperia",
-         lcsc="", description="Button line ESD"),
+    # PESD3V3S1UL is SOD882 (review F-01); PESD3V3L1BA is the SOD-323 part.
+    Part("D3", "Device:D_TVS", "PESD3V3L1BA", "Diode_SMD:D_SOD-323",
+         {"1": "BTN_EXT", "2": "GND"}, (226.06, 231.14, 270), mpn="PESD3V3L1BA,115", manufacturer="Nexperia",
+         lcsc="C54334012", description="Button line ESD, bidirectional 3.3 V, SOD-323"),
     R("R19", "1k", "BTN_EXT", "BUTTON", (238.76, 210.82, 90), mpn="0603WAF1001T5E", lcsc="C21190",
       desc="Button series protection"),
     R("R20", "10k", "+3V3", "BUTTON", (254.0, 198.12, 0), mpn="RC0603FR-0710KL", lcsc="C98220",
       desc="Button pull-up"),
     C("C18", "100nF", "BUTTON", "GND", (264.16, 226.06, 0), mpn="CL10B104KB8NNNC", lcsc="C1591",
       dnp=True, desc="DNP: optional hardware debounce for long button leads"),
+    # Pins as drawn in the hand-maintained schematic (pin 1 GND). The PCB footprint is
+    # rotated 180 deg so pin 2's pads sit where pin 1's were: same copper either way.
     Part("SW1", "Switch:SW_Push", "PLAY", "Button_Switch_SMD:SW_SPST_PTS810",
-         {"1": "BUTTON", "2": "GND"}, (254.0, 241.3, 0), mpn="PTS810 SJM 250 SMTR LFS",
+         {"1": "GND", "2": "BUTTON"}, (254.0, 241.3, 0), mpn="PTS810 SJM 250 SMTR LFS",
          manufacturer="C&K", lcsc="C116501", description="On-board play button (parallel to J4)"),
     R("R21", "1k", "LED", "LED_A", (205.74, 254.0, 90), mpn="0603WAF1001T5E", lcsc="C21190",
       desc="LED current limit (~1.3mA)"),
@@ -273,7 +280,7 @@ PARTS = [
          manufacturer="Alpha & Omega", lcsc="C20917",
          description="Lamp low-side N-MOSFET, 30V 5.7A, Rds(on) <48mOhm at Vgs 2.5V"),
     Part("D4", "Device:D_Zener", "SMF5.0A", "Diode_SMD:D_SOD-123F",
-         {"1": "BTN_LED_K", "2": "GND"}, (337.82, 276.86, 270), mpn="SMF5.0A", manufacturer="Littelfuse",
+         {"1": "BTN_LED_K", "2": "GND"}, (337.82, 276.86, 270), mpn="SMF5.0A", manufacturer="TECH PUBLIC (Littelfuse SMF5.0A equivalent)",
          lcsc="C2905637", description="Lamp wire ESD/transient clamp (off-board lead)"),
     R("R25", "0R", "+5V", "LAMP_V", (347.98, 262.89, 0), mpn="0603WAF0000T5E", lcsc="C21189",
       desc="Lamp supply select: 5 V (default). Fit R25 OR R26, never both"),
@@ -311,6 +318,12 @@ for i in range(4):
 
 # Reviewed ERC waivers: (ref, pin, erc code, rationale). Each is matched to the
 # exact pin/power-port pair, so a design change re-raises the violation.
+# hardware/soundboard.kicad_sch is laid out by hand in KiCad (owner, 2026-11-29). The
+# generator then writes its schematic to build/generated/ and the build checks the hand
+# schematic is electrically identical to this file (scripts/check_sch_equiv.py).
+# Connectivity changes still start here, then get drawn by hand to match.
+SCHEMATIC_HAND_MAINTAINED = True
+
 ERC_WAIVERS = [
     ("U2", "17", "pin_to_pin",
      "MAX98357A exposed pad is 'unspecified' in the stock symbol; datasheet p15 says connect EP to "
@@ -318,7 +331,23 @@ ERC_WAIVERS = [
 ]
 
 # Nets that carry power flags (no power_out pin drives them in the schematic).
-PWR_FLAGS = ["VBUS", "+5V", "+3V3", "GND"]
+# High-current copper paths and the narrowest track each may use end to end
+# (scripts/check_dfm.py). Routers neck nets down when space is tight; these must
+# not be. Width: 1 oz outer copper, ~10 C rise. 0.4 mm carries ~1.2 A, the
+# amplifier's peak. The 0.24 mm path allows the 0.25 mm necks into U2's 0.5 mm-pitch
+# VDD pins (gen_pcb.add_fixed_tracks).
+POWER_PATHS = [
+    # (net, from pads, to pads, min track width mm, what)
+    ("VBUS", ["J1.A4", "J1.B9", "J1.A9", "J1.B4"], ["F1.1"], 0.4, "USB-C to fuse"),
+    ("+5V", ["F1.2"], ["U4.1"], 0.4, "fuse to amp load switch"),
+    ("+5V", ["F1.2"], ["U3.3"], 0.4, "fuse to LDO input"),
+    ("/+5V_AMP", ["U4.6"], ["C15.1"], 0.4, "load switch to amp bulk cap"),
+    ("/+5V_AMP", ["U4.6"], ["U2.7", "U2.8"], 0.24, "load switch to amp VDD pins"),
+    ("/SPK_P", ["FB1.2"], ["J3.1"], 0.4, "speaker +"),
+    ("/SPK_N", ["FB2.2"], ["J3.2"], 0.4, "speaker -"),
+]
+
+PWR_FLAGS = ["VBUS", "+5V", "GND"]  # +3V3 is driven by the LDO power-output pin (Rev C)
 
 # Power-port nets drawn with KiCad power symbols; all other nets use labels.
 POWER_SYMBOLS = {"GND": "power:GND", "+3V3": "power:+3V3", "+5V": "power:+5V",
@@ -327,7 +356,7 @@ POWER_SYMBOLS = {"GND": "power:GND", "+3V3": "power:+3V3", "+5V": "power:+5V",
 BLOCKS = [
     # (title, x1, y1, x2, y2)
     ("USB-C INPUT / PROTECTION", 12.7, 12.7, 127.0, 121.92),
-    ("3.3V BUCK (AP63203)", 12.7, 127.0, 127.0, 182.88),
+    ("3.3V LDO (LDL1117)", 12.7, 127.0, 127.0, 182.88),
     ("AMPLIFIER POWER SWITCH", 12.7, 187.96, 127.0, 243.84),
     ("MCU ESP32-S3-WROOM-1 (keep antenna clear!)", 132.08, 12.7, 279.4, 185.42),
     ("microSD (SPI MODE)", 284.48, 12.7, 407.67, 152.4),

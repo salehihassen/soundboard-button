@@ -8,10 +8,10 @@
         "copper_text_size_h": 1.0,
         "copper_text_size_v": 1.0,
         "copper_text_thickness": 0.15,
-        "silk_line_width": 0.12,
+        "silk_line_width": 0.16,
         "silk_text_size_h": 0.8,
         "silk_text_size_v": 0.8,
-        "silk_text_thickness": 0.12,
+        "silk_text_thickness": 0.16,
         "pads": {"drill": 0.0, "height": 1.0, "width": 1.0},
         "zones": {"min_clearance": 0.25}
       },
@@ -20,13 +20,13 @@
         "min_track_width": 0.15,
         "min_via_annular_width": 0.13,
         "min_via_diameter": 0.5,
-        "min_through_hole_diameter": 0.2,
+        "min_through_hole_diameter": 0.3,
         "min_hole_clearance": 0.25,
         "min_hole_to_hole": 0.25,
         "min_copper_edge_clearance": 0.3,
         "min_silk_clearance": 0.0,
         "min_text_height": 0.8,
-        "min_text_thickness": 0.12,
+        "min_text_thickness": 0.15,
         "solder_mask_to_copper_clearance": 0.0,
         "use_height_for_length_calcs": true
       },
@@ -59,12 +59,15 @@
     "netclass_patterns": [
       {"netclass": "Power", "pattern": "VBUS"},
       {"netclass": "Power", "pattern": "+5V"},
-      {"netclass": "Power", "pattern": "+5V_AMP"},
+      {"netclass": "Power", "pattern": "/+5V_AMP"},
       {"netclass": "Power", "pattern": "+3V3"},
-      {"netclass": "Power", "pattern": "SW_3V3"},
+      {"netclass": "Power", "pattern": "/LAMP_*"},
+      {"netclass": "Power", "pattern": "/BTN_LED_PWR"},
+      {"netclass": "Power", "pattern": "/BTN_LED_K"},
       {"netclass": "Power", "pattern": "GND"},
-      {"netclass": "Speaker", "pattern": "SPK_*"},
-      {"netclass": "USB", "pattern": "USB_D*"}
+      {"netclass": "Speaker", "pattern": "/SPK_P"},
+      {"netclass": "Speaker", "pattern": "/SPK_N"},
+      {"netclass": "USB", "pattern": "/USB_D*"}
     ]
   }
 }
