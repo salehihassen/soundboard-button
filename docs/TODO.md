@@ -35,6 +35,36 @@ Skip these (no stock or long lead, 2026-11-29): AP63203WU-7 (the Rev 1 part), TP
   the inductor at the same time as the regulator, with spares.
 - Use the inductance, saturation current and output capacitance from the TLV62569 datasheet's design example. Don't use these notes for that.
 
+### On/off switch (Rev C has none)
+
+Rev C is on whenever USB is plugged in; unplugging is the only off. Options, cheapest first:
+
+1. **No board change: an inline USB-C cable switch.** It works with Rev C as is.
+2. **Firmware soft-off, possible on Rev C.** A long press puts the ESP32 in deep sleep: amp rail off (AMP_PWR_EN low;
+   U4 is off thanks to its 100k pulldown) and lamp off. The button wakes it again: GPIO8 is RTC-capable, so it can be an ext0
+   wake source. That isn't a true zero: the LDO, pull-ups and the SD card still draw a little. Measure it in bring-up.
+3. **Hardware switch for Rev D.** Two choices:
+   - A slide switch in series with +5V after F1, rated ≥ 1.5 A, at a board edge that's reachable through the enclosure.
+     Check stock before choosing a part.
+   - A soft-latch power circuit (press to turn on, hold to turn off) built around a load switch, if a true zero standby draw matters.
+
+- [ ] Decide on an on/off approach (above). If hardware, add the switch to the enclosure CAD (`enclosure/parameters.toml`) and to the power path in `hardware/SPEC.md`.
+
+### Volume control (requested 2026-12-03)
+
+The MAX98357A has no analog volume input, and its gain pin only selects a fixed gain. So volume stays digital in firmware:
+the ESP32 scales the samples, and a knob or slider just sets the level. It still sits under the USB power volume cap (`sb_power`).
+
+- **Rotary encoder (recommended).** Panel-mount, on any 2 free digital GPIOs, so ADC pins don't matter. Turning it sets the level.
+  If it has a push switch, that could also serve as the soft on/off from the section above.
+- **Potentiometer or slide pot.** One analog pin, with the pot across 3V3/GND and its wiper on the pin. The pin must be on ADC1
+  (GPIO1-10), because ADC2 stops working once Wi-Fi is on. All of ADC1 is already used except GPIO3, which is a strapping pin, so a pot
+  forces pin changes. Plan it alongside the GPIO changes below.
+- Board side: an off-board control on a JST-PH connector, like J3/J4/J5, plus an opening in the enclosure (`enclosure/parameters.toml`).
+  Check that the panel-mount part's depth clears the button mechanism and speaker.
+
+- [ ] Choose encoder or pot, assign its GPIOs in `hardware/pinmap.json`, add the connector, and add the firmware volume input.
+
 ### Rev D checklist
 
 - [ ] Decide the GPIO changes and update `hardware/pinmap.json`, which feeds the schematic and `firmware/main/pinmap.h`.
