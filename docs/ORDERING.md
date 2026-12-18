@@ -70,14 +70,14 @@ Exact SKUs haven't been chosen. Check that each one fits the board's specs:
 
 ## Hand-assembly notes (owner populating)
 
-- Order a **stainless stencil** with the PCB (JLC "SMT stencil", framework optional) and use
-  paste with a hotplate or hot air. Two parts are hard to solder with an iron alone:
+- Use paste with a hotplate or hot air. A stencil is optional: a syringe of paste works for 7 boards, and a stencil
+  (JLC "SMT stencil") only saves time on bigger batches. Two parts are hard to solder with an iron alone:
   - **U2 MAX98357A TQFN-16, 3×3 mm, 0.5 mm pitch, exposed pad.** The pad must be soldered (GND and heat). Use paste and reflow.
-    The four 0.3 mm thermal vias under the pad are open on top, so a little paste wicks into them. Inspect the joint after reflow.
+    The two 0.3 mm thermal vias under the pad are open on top, so a little paste wicks into them. Inspect the joint after reflow.
   - **J1 USB-C:** its rear shield stakes are shorter than the 1.6 mm board is thick. After reflowing the 16 SMD pins, flood all four
     shield slots with solder from both sides so the connector can't lift when you unplug the cable.
   - **J1 USB-C (16 pins, fine pitch) and U1's ground pad.** Reflow, then inspect for bridges.
-- Assembly order: U3, C1, C2, C4, C5 (3V3 rail) → power up and check 3.3 V → U1 → USB enumerate →
+- Assembly order: U3, C1, C2, C4 (3V3 rail; leave C5 empty) → power up and check 3.3 V → U1 → USB enumerate →
   J2, U6, SD passives → U4, U2, amp passives → connectors. See `docs/BRINGUP.md`.
 - DNP (leave empty): C5, C16, C17, C18, R18, R26. **Fit exactly one of R25 (5 V lamp) or R26 (3.3 V lamp).**
 
@@ -97,7 +97,7 @@ Upload `manufacturing/soundboard-gerbers.zip` (written by `scripts/export.sh`; n
 | Via covering | Tented (default) |
 | Remove order number | Specify a location, or pay to remove it, so it doesn't land on the antenna or silk |
 | PCBA | **No** |
-| Stencil | Yes, recommended |
+| Stencil | Optional (syringe paste works for small batches) |
 | Shipping | **Global Direct** |
 | Quantity | 5 (JLC minimum) |
 
