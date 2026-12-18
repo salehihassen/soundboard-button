@@ -13,7 +13,7 @@ Measure differentially, or measure each output against GND with only the probe t
 - [ ] Visual check against `manufacturing/render-top.png`. Board ID and orientation look correct.
 - [ ] Resistance from VBUS, +5V, +3V3 and +5V_AMP (test pads TP1/TP2/TP3/TP13) to GND (TP4): open, no shorts.
 
-## 1. Power stage only (U3, C1, C2, C4, C5, F1, D1, C19, J1)
+## 1. Power stage only (U3, C1, C2, C4, F1, D1, C19, J1; C5 stays empty)
 
 Rev C: U3 is an LDO (LDL1117S33R). Under load it runs warm (about +20 °C), which is normal. If you have a scope, check +3V3 for ringing at boot and when an SD card is inserted; ringing means the output capacitance needs another look (leave C5 empty).
 
