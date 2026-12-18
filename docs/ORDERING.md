@@ -70,15 +70,20 @@ Exact SKUs haven't been chosen. Check that each one fits the board's specs:
 
 ## Hand-assembly notes (owner populating)
 
-- Use paste with a hotplate or hot air. A stencil is optional: a syringe of paste works for 7 boards, and a stencil
-  (JLC "SMT stencil") only saves time on bigger batches. Two parts are hard to solder with an iron alone:
+- Use paste with a hotplate or hot air. A stencil is optional: a syringe of paste works for a small batch, and a stencil
+  (JLC "SMT stencil") only saves time on bigger batches. Three parts are hard to solder with an iron alone:
   - **U2 MAX98357A TQFN-16, 3×3 mm, 0.5 mm pitch, exposed pad.** The pad must be soldered (GND and heat). Use paste and reflow.
-    The two 0.3 mm thermal vias under the pad are open on top, so a little paste wicks into them. Inspect the joint after reflow.
-  - **J1 USB-C:** its rear shield stakes are shorter than the 1.6 mm board is thick. After reflowing the 16 SMD pins, flood all four
-    shield slots with solder from both sides so the connector can't lift when you unplug the cable.
-  - **J1 USB-C (16 pins, fine pitch) and U1's ground pad.** Reflow, then inspect for bridges.
-- Assembly order: U3, C1, C2, C4 (3V3 rail; leave C5 empty) → power up and check 3.3 V → U1 → USB enumerate →
+    Run a thin bead of paste across each pin row and put only a few small dots on the center pad: too much paste floats the chip
+    and bridges the pins. The two 0.3 mm thermal vias under the pad are open on top, so a little paste wicks into them.
+    After reflow, check that U2 sits flat, then clear any pin bridges with flux and wick or a clean iron tip.
+  - **J1 USB-C (16 pins, fine pitch).** Reflow, then inspect for bridges. Its rear shield stakes are shorter than the 1.6 mm board
+    is thick, so flood all four shield slots with solder from both sides so the connector can't lift when you unplug the cable.
+    Do this with the iron after the last hotplate pass: solder on the underside stops the board sitting flat on the plate.
+  - **U1's ground pad.** Reflow it (it can't be reached with an iron), then inspect the edge pads for bridges.
+- Assembly order: J1, F1, D1, C19, U3, C1, C2, C4 (power; leave C5 empty) → power up and check 3.3 V → U1 → USB enumerate →
   J2, U6, SD passives → U4, U2, amp passives → connectors. See `docs/BRINGUP.md`.
+  On a hotplate, group these into at most 3 passes on the first board (power, then U1, then the rest), and do later boards in one
+  pass. Every pass reheats the plastic connectors (J1, J2).
 - DNP (leave empty): C5, C16, C17, C18, R18, R26. **Fit exactly one of R25 (5 V lamp) or R26 (3.3 V lamp).**
 
 ## JLCPCB settings (bare PCB)
