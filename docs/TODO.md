@@ -1,9 +1,9 @@
 # TODO
 
-## Rev D: Wi-Fi / Bluetooth + GPIO changes (not started)
+## Wi-Fi / Bluetooth + GPIO changes (not started)
 
 Goal: let the ESP32-S3 use its radios, make some GPIO changes (to be decided), and give the 3V3 rail enough power for both.
-Nothing here is designed or routed yet. Rev C (LDL1117 LDO, radios compiled out) is the current board.
+The Rev D silkscreen update uses Rev C's electrical design (LDL1117 LDO, radios compiled out).
 
 ### Why Rev C can't just turn the radios on
 
@@ -43,7 +43,7 @@ Rev C is on whenever USB is plugged in; unplugging is the only off. Options, che
 2. **Firmware soft-off, possible on Rev C.** A long press puts the ESP32 in deep sleep: amp rail off (AMP_PWR_EN low;
    U4 is off thanks to its 100k pulldown) and lamp off. The button wakes it again: GPIO8 is RTC-capable, so it can be an ext0
    wake source. That isn't a true zero: the LDO, pull-ups and the SD card still draw a little. Measure it in bring-up.
-3. **Hardware switch for Rev D.** Two choices:
+3. **Hardware switch for a future electrical revision.** Two choices:
    - A slide switch in series with +5V after F1, rated ≥ 1.5 A, at a board edge that's reachable through the enclosure.
      Check stock before choosing a part.
    - A soft-latch power circuit (press to turn on, hold to turn off) built around a load switch, if a true zero standby draw matters.

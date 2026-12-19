@@ -8,6 +8,9 @@ ESP32-S3-WROOM-1 + MAX98357A I2S amplifier + microSD (SPI) on a 4-layer, 80×60 
 > **Status: fabrication candidate. Not bench validated.** See [reports/STATUS.md](reports/STATUS.md).
 > Ticket: Kaneo WORK-246. The original spec is in [docs/HANDOFF.md](docs/HANDOFF.md).
 
+The Rev D PCB adds a silkscreen designator at every footprint for hand assembly.
+It uses the Rev C schematic and routing. The test-point key is on the front of the board.
+
 ## Quick start
 
 ```bash
@@ -17,6 +20,8 @@ cmake -S tests -B tests/build -G Ninja && cmake --build tests/build && ctest --t
 cd firmware && idf.py set-target esp32s3 build      # flash: idf.py -p /dev/ttyACM0 flash monitor
 # Hardware (regenerate -> ERC -> PCB -> route -> DRC -> exports -> kicad-happy -> stock check), ~4 min
 ./scripts/all.sh
+# Reapply Rev D markings to the routed PCB and export the fabrication files
+nix develop .#hardware -c ./scripts/all.sh --silkscreen-only
 # Checks only, no exports (what CI runs): ERC, DRC + parity, JLC-style DFM (check_dfm.py), schematic vs design.py
 nix develop .#ci -c ./scripts/check_hardware.sh
 # Test SD card contents
@@ -42,7 +47,7 @@ nix develop .#ci -c ./scripts/check_hardware.sh
 | `docs/BRINGUP.md` | Physical bring-up checklist and acceptance matrix (human gate) |
 | `docs/REVIEW_BRIEF.md` | Brief for an independent AI or human review |
 | `docs/JLCPCB_ASSEMBLY.md` | Optional JLCPCB assembly (PCBA): upload files, order settings, placement checks |
-| `docs/TODO.md` | Planned work: **Rev D** (Wi-Fi/BLE, GPIO changes, in-stock buck for the 3V3 rail) |
+| `docs/TODO.md` | Planned electrical work (Wi-Fi/BLE, GPIO changes, in-stock buck for the 3V3 rail) |
 
 ## Safety notes
 

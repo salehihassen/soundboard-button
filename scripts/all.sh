@@ -3,6 +3,15 @@
 # Run inside `nix develop` (or `nix develop .#hardware`). Takes ~4 min (Freerouting).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+if [[ ${1:-} == --silkscreen-only && $# == 1 ]]; then
+  kicad-python scripts/gen_pcb.py --silkscreen-only
+  ./scripts/export.sh
+  exit
+fi
+if (( $# != 0 )); then
+  echo "Usage: $0 [--silkscreen-only]" >&2
+  exit 2
+fi
 ./scripts/build_hardware.sh
 kicad-python scripts/route.py
 ./scripts/export.sh

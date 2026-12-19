@@ -27,6 +27,8 @@ Rules (each a JLCDFM Danger; errors in both profiles unless listed in COSMETIC):
   silk-pad / silk-hole
                 any silkscreen < 0.15 mm from pad copper or a drilled hole.
                 gen_pcb.clean_silkscreen trims library silk to satisfy this.
+  silk-reference
+                a missing or clipped footprint designator on the component side.
 Always warnings:
   tht-smd       2.0-3.0 mm (JLCDFM warning band)
   mask-trace    a same-net track passing < 0.1 mm from a pad without touching it: usually
@@ -215,24 +217,34 @@ def main():
     items = [("board", d) for d in board.GetDrawings() if d.GetLayer() in silk_layers]
     for fp in board.GetFootprints():
         ref = fp.GetReference()
+        label = fp.Reference()
+        expected_layer = pcbnew.B_SilkS if fp.GetLayer() == pcbnew.B_Cu else pcbnew.F_SilkS
+        if not label.IsVisible() or label.GetLayer() != expected_layer:
+            errors.append(f"silk-reference: {ref} is missing from the component-side silkscreen")
         items += [(ref, g) for g in fp.GraphicalItems() if g.GetLayer() in silk_layers]
-        items += [(ref, t) for t in (fp.Reference(), fp.Value()) if t.IsVisible() and t.GetLayer() in silk_layers]
+        items += [(ref, t) for t in (label, fp.Value()) if t.IsVisible() and t.GetLayer() in silk_layers]
     w_min, clr = mm(SILK_MIN_WIDTH_MM), mm(SILK_CLEARANCE_MM)
     for owner, it in items:
         layer = it.GetLayer()
         width = it.GetTextThickness() if isinstance(it, pcbnew.PCB_TEXT) else it.GetWidth()
         name = f"\"{it.GetText().splitlines()[0]}\"" if isinstance(it, pcbnew.PCB_TEXT) else "silkscreen"
+        is_reference = isinstance(it, pcbnew.PCB_FIELD) and it.IsReference()
         if 0 < width < w_min:
-            errors.append(f"silk-width: {owner} {name} stroke {width / 1e6:.3f} mm < {SILK_MIN_WIDTH_MM} mm")
+            rule = "silk-reference" if is_reference else "silk-width"
+            errors.append(f"{rule}: {owner} {name} stroke {width / 1e6:.3f} mm < {SILK_MIN_WIDTH_MM} mm")
         shape = it.GetEffectiveShape(layer)
         for c, r in holes:
             if shape.Collide(pcbnew.VECTOR2I(c.x, c.y), r + clr):
-                errors.append(f"silk-hole: {owner} {name} within {SILK_CLEARANCE_MM} mm of a hole at {where(c)}")
+                rule = "silk-reference" if is_reference else "silk-hole"
+                errors.append(f"{rule}: {owner} {name} within {SILK_CLEARANCE_MM} mm of a hole at {where(c)}")
                 break
         cu = pcbnew.F_Cu if layer == pcbnew.F_SilkS else pcbnew.B_Cu
         for p in pads:
-            if p.IsOnLayer(cu) and shape.Collide(p.GetEffectiveShape(cu), clr):
-                errors.append(f"silk-pad: {owner} {name} within {SILK_CLEARANCE_MM} mm of "
+            mask = pcbnew.F_Mask if layer == pcbnew.F_SilkS else pcbnew.B_Mask
+            clearance = clr + max(0, p.GetSolderMaskExpansion(mask)) if is_reference and p.IsOnLayer(mask) else clr
+            if p.IsOnLayer(cu) and shape.Collide(p.GetEffectiveShape(cu), clearance):
+                rule = "silk-reference" if is_reference else "silk-pad"
+                errors.append(f"{rule}: {owner} {name} within {SILK_CLEARANCE_MM} mm of "
                               f"{p.GetParentFootprint().GetReference()} pad {p.GetNumber()}")
                 break
 

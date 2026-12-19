@@ -13,8 +13,10 @@ The PCB is a generated artifact; change placement here, never by hand-editing
 the board, or record the deviation in reports/DECISIONS.md.
 """
 
+import argparse
 import os
 import sys
+import tempfile
 
 import pcbnew
 
@@ -30,6 +32,7 @@ OUT = os.path.join(ROOT, "hardware", "soundboard.kicad_pcb")
 # Board: 80 x 60 mm, origin at (100, 100) mm.
 X0, Y0, W, H = 100.0, 100.0, 80.0, 60.0
 CORNER_R = 2.0
+BOARD_REVISION = "D"
 
 # ref: (x, y, rotation_deg, side)  side: "F" or "B"
 PLACEMENT = {
@@ -110,10 +113,59 @@ TP_LABELS = {"VBUS": "VBUS", "+5V": "5V", "+3V3": "3V3", "GND": "GND", "EN": "EN
              "U0TXD": "TX", "U0RXD": "RX", "+5V_AMP": "5VA"}
 
 # Test points on the front (owner preference): a 5 x 3 grid in the open area under
-# the ESP32 module, between SW2/SW3 and the amp load switch. Label under each pad.
+# the ESP32 module, between SW2/SW3 and the amp load switch.
 TP_X0, TP_Y0, TP_DX, TP_DY, TP_COLS = 127.5, 129.8, 3.0, 3.4, 5
 for i, (ref, _net) in enumerate(design.TESTPOINTS):
     PLACEMENT[ref] = (TP_X0 + TP_DX * (i % TP_COLS), TP_Y0 + TP_DY * (i // TP_COLS), 0, "F")
+
+
+# Reference centers relative to their footprint anchor (dx, dy in mm, text angle
+# in board coordinates). These positions were checked on the routed board so
+# dense groups stay legible and align with the part they identify.
+SILK_REFERENCE_PLACEMENT = {
+    "C1": (0, -1.425, 0), "C2": (0, 1.35, 0),
+    "C4": (-1.875, 0, 0), "C5": (1.575, 0, 90),
+    "C6": (0, -1.2, 0), "C7": (0, -1.9, 0),
+    "C8": (-1.425, 0, 90), "C9": (1.35, 0, 90),
+    "C10": (2.05, 0, 90), "C11": (0, 2.25, 0),
+    "C12": (0, -1.9, 0), "C13": (0, -2.1, 0),
+    "C14": (0, 2.05, 0), "C15": (-1.6, 0, 90),
+    "C16": (1.35, 0, 90), "C17": (1.35, 0, 90),
+    "C18": (-1.2, 0, 90), "C19": (-1.2, 0, 90),
+    "D1": (0, -1.7, 0), "D2": (0, 1.5, 0),
+    "D3": (-1.65, 0, 90), "D4": (0, -1.7, 0),
+    "F1": (-1.6, 0, 90), "F2": (0, -2.1, 0),
+    "FB1": (0, 2.25, 0), "FB2": (0, 2.25, 0),
+    "H1": (0, 4.2, 0), "H2": (0, 4.2, 0),
+    "H3": (0, -4.2, 0), "H4": (0, -4.2, 0),
+    "J1": (0, -5.57, 0), "J2": (0.175, -7.725, 0),
+    "J3": (1, -2, 0), "J4": (1, -2, 0),
+    "J5": (1, -2, 0),
+    "Q1": (0, 2.4, 0),
+    "R1": (-0.4, -1.212, 0), "R2": (0, 1.363, 0),
+    "R3": (0, -1.212, 0), "R4": (0, 1.363, 0),
+    "R5": (0, -1.212, 0), "R6": (0, -1.212, 0),
+    "R7": (-0.4, 1.363, 0), "R8": (0, -1.212, 0),
+    "R9": (0, 2.05, 0), "R10": (0, -2.5, 0),
+    "R11": (1.363, 0, 90), "R12": (-1.212, 0, 90),
+    "R13": (0, -2.2, 0), "R14": (1.363, 0, 90),
+    "R15": (-1.9, 0, 90), "R16": (0, 1.363, 0),
+    "R17": (0, -1.212, 0), "R18": (0, 1.363, 0),
+    "R19": (0, 1.363, 0), "R20": (-1.212, 0, 90),
+    "R21": (0, -1.513, 0), "R22": (2.05, 0, 90),
+    "R23": (-1.9, 0.8, 90), "R24": (1.6, 1.2, 0),
+    "R25": (-1.75, -1.2, 0), "R26": (0, 1.363, 0),
+    "R27": (-1.425, 0, 90),
+    "SW1": (0, 2.55, 0), "SW2": (0, 2.55, 0),
+    "SW3": (0, 2.55, 0),
+    "U1": (0, 14, 0), "U2": (2.6, 0, 90),
+    "U3": (0, -4.15, 0), "U4": (0, 2.4, 0),
+    "U5": (0, -2.25, 0), "U6": (0, -2.4, 0),
+    **{ref: (0, 1.45, 0) for ref, _net in design.TESTPOINTS},
+}
+
+BOARD_MARKING_TEXT = f"SOUNDBOARD REV {BOARD_REVISION}"
+BENCH_STATUS_TEXT = f"REV {BOARD_REVISION} - NOT BENCH VALIDATED"
 
 
 def mm(v):
@@ -347,9 +399,10 @@ def add_fixed_tracks(board):
 
 SILK_MIN_WIDTH_MM = 0.16  # JLCPCB minimum is 0.15 and JLCDFM warns *at* 0.15; KiCad libraries use 0.12
 SILK_PAD_CLEARANCE_MM = 0.17  # JLCPCB pad/hole to silkscreen is 0.15; a little margin
+REFERENCE_SIZE_MM = 0.8
 
 
-def add_text(board, text, x, y, layer, size=1.0, hjust=None, vjust=None):
+def add_text(board, text, x, y, layer, size=1.0, hjust=None, vjust=None, reserve_space=True):
     """Board silkscreen text, with a no-via keepout under it so the autorouter
     can't put a hole through the label (check_dfm.py enforces it)."""
     t = pcbnew.PCB_TEXT(board)
@@ -365,6 +418,11 @@ def add_text(board, text, x, y, layer, size=1.0, hjust=None, vjust=None):
     if vjust is not None:
         t.SetVertJustify(vjust)
     board.Add(t)
+    if reserve_space:
+        add_silk_keepout(board, t)
+
+
+def add_silk_keepout(board, t):
     bb = t.GetBoundingBox()
     m = mm(0.2)
     z = pcbnew.ZONE(board)
@@ -375,7 +433,7 @@ def add_text(board, text, x, y, layer, size=1.0, hjust=None, vjust=None):
     z.SetDoNotAllowZoneFills(False)
     z.SetDoNotAllowFootprints(False)
     z.SetLayerSet(pcbnew.LSET.AllCuMask())
-    z.SetZoneName(f"no vias under text: {text.splitlines()[0][:24]}")
+    z.SetZoneName(f"no vias under text: {t.GetText().splitlines()[0][:24]}")
     o = z.Outline()
     o.NewOutline()
     for cx, cy in ((bb.GetLeft() - m, bb.GetTop() - m), (bb.GetRight() + m, bb.GetTop() - m),
@@ -384,12 +442,84 @@ def add_text(board, text, x, y, layer, size=1.0, hjust=None, vjust=None):
     board.Add(z)
 
 
+def place_silk_references(board, reserve_space=False):
+    """Use the footprint's own reference field so the text follows its designator."""
+    footprints = sorted(board.GetFootprints(), key=lambda f: f.GetReference())
+    for fp in footprints:
+        ref = fp.GetReference()
+        if ref not in SILK_REFERENCE_PLACEMENT:
+            sys.exit(f"{ref}: place its silkscreen reference in SILK_REFERENCE_PLACEMENT")
+        dx, dy, angle = SILK_REFERENCE_PLACEMENT[ref]
+        field = fp.Reference()
+        back = fp.GetLayer() == pcbnew.B_Cu
+        field.SetLayer(pcbnew.B_SilkS if back else pcbnew.F_SilkS)
+        field.SetMirrored(back)
+        field.SetVisible(True)
+        width = 0.7 if ref.startswith("TP") else REFERENCE_SIZE_MM
+        field.SetTextSize(pt(width, REFERENCE_SIZE_MM))
+        field.SetTextThickness(mm(SILK_MIN_WIDTH_MM))
+        field.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER)
+        field.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_CENTER)
+        field.SetTextAngleDegrees(angle)
+        field.SetPosition(fp.GetPosition() + pt(dx, dy))
+        if reserve_space:
+            add_silk_keepout(board, field)
+    return len(footprints)
+
+
+def test_point_key_entries():
+    for i, (ref, net) in enumerate(design.TESTPOINTS):
+        col, row = divmod(i, 7)
+        yield ref, net, f"{ref[2:]:>2}  {TP_LABELS.get(net, net)}", 109.0 + 7.4 * col, 103.1 + 1.3 * row
+
+
+def add_test_point_key_title(board, reserve_space=True):
+    add_text(board, "TEST POINTS", 109.0, 101.55, pcbnew.F_SilkS, 0.95,
+             hjust=pcbnew.GR_TEXT_H_ALIGN_LEFT, reserve_space=reserve_space)
+
+
+def update_routed_silkscreen():
+    """Apply Rev D markings to the reviewed routed board, preserving copper."""
+    board = pcbnew.LoadBoard(OUT)
+    updates = {"SOUNDBOARD REV C 2026-11": BOARD_MARKING_TEXT,
+               "REV C - NOT BENCH VALIDATED": BENCH_STATUS_TEXT, "J5 LAMP": "LAMP"}
+    captions = {}
+    for ref, net, caption, key_x, key_y in test_point_key_entries():
+        x, y, _angle, _side = PLACEMENT[ref]
+        captions[TP_LABELS.get(net, net), mm(x), mm(y + 1.45)] = (caption, key_x, key_y)
+    has_test_point_key = False
+    for item in board.GetDrawings():
+        if not isinstance(item, pcbnew.PCB_TEXT) or item.GetLayer() not in (pcbnew.F_SilkS, pcbnew.B_SilkS):
+            continue
+        text = item.GetText()
+        position = item.GetPosition()
+        old_caption = (text, position.x, position.y)
+        if item.GetLayer() == pcbnew.F_SilkS and old_caption in captions:
+            caption, x, y = captions[old_caption]
+            item.SetText(caption)
+            item.SetPosition(pt(x, y))
+            item.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT)
+        elif text in updates:
+            item.SetText(updates[text])
+        has_test_point_key |= text == "TEST POINTS"
+    if not has_test_point_key:
+        add_test_point_key_title(board, reserve_space=False)
+    count = place_silk_references(board)
+    # KiCad can write project and local settings alongside the board. Keep them temporary.
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(OUT)) as temp:
+        candidate = os.path.join(temp, os.path.basename(OUT))
+        if not board.Save(candidate):
+            sys.exit(f"could not save {candidate}")
+        os.replace(candidate, OUT)
+    print(f"updated Rev {BOARD_REVISION} silkscreen for {count} footprints")
+
+
 def clean_silkscreen(board, clearance_mm=SILK_PAD_CLEARANCE_MM, step_mm=0.05):
     """Keep footprint silkscreen >= clearance from pad copper and drilled holes
     (JLCPCB: 0.15 mm). Line segments are trimmed where they come too close; other
-    shapes (circles, arcs, polygons) that come too close are dropped; reference
-    text that does is moved to the Fab layer. Run after routing, when the vias exist.
-    Returns (trimmed, dropped, refs moved)."""
+    shapes (circles, arcs, polygons) that come too close are dropped; conflicting
+    library text is moved to Fab. Reference fields are checked by check_dfm.py.
+    Run after routing, when the vias exist."""
     clr = mm(clearance_mm)
     pads = list(board.GetPads())
     holes = [(v.GetPosition(), v.GetDrillValue() // 2) for v in board.GetTracks() if v.Type() == pcbnew.PCB_VIA_T]
@@ -447,10 +577,10 @@ def clean_silkscreen(board, clearance_mm=SILK_PAD_CLEARANCE_MM, step_mm=0.05):
                 fp.Add(seg)
             fp.Remove(g)
             trimmed += 1
-        for t in (fp.Reference(), fp.Value()):
-            if t.IsVisible() and t.GetLayer() in silk and not shape_clear(t):
-                t.SetLayer(pcbnew.F_Fab if t.GetLayer() == pcbnew.F_SilkS else pcbnew.B_Fab)
-                moved += 1
+        value = fp.Value()
+        if value.IsVisible() and value.GetLayer() in silk and not shape_clear(value):
+            value.SetLayer(pcbnew.F_Fab if value.GetLayer() == pcbnew.F_SilkS else pcbnew.B_Fab)
+            moved += 1
     return trimmed, dropped, moved
 
 
@@ -477,6 +607,13 @@ def widen_thin_silk(board):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--silkscreen-only", action="store_true",
+                        help="update markings on the existing routed board")
+    if parser.parse_args().silkscreen_only:
+        update_routed_silkscreen()
+        return
+
     comps, nets = read_netlist()
     board = new_board()
     board.SetCopperLayerCount(4)
@@ -537,13 +674,6 @@ def main():
             for item in list(fp.GraphicalItems()):
                 if item.GetLayer() == pcbnew.F_SilkS and item.GetBoundingBox().GetLeft() < mm(X0 + 1.5):
                     fp.Remove(item)
-        refobj = fp.Reference()
-        refobj.SetTextSize(pcbnew.VECTOR2I(mm(0.8), mm(0.8)))
-        refobj.SetTextThickness(mm(0.12))
-        # Dense passives/test pads: designators go on the fab (assembly) layer
-        # instead of silkscreen, so silk never lands on pads.
-        if ref[:1] in ("R", "C", "H", "Q") or ref.startswith(("FB", "TP", "D")) or ref in ("U3", "F2", "J5"):
-            refobj.SetLayer(pcbnew.B_Fab if side == "B" else pcbnew.F_Fab)
 
     add_outline(board)
 
@@ -553,29 +683,29 @@ def main():
     # Outer-layer GND pours are added by route.py after autorouting, so the
     # router must give every GND pad its own via to the In1 plane.
 
-    add_text(board, "SOUNDBOARD REV C 2026-11", 118.0, 158.3, pcbnew.F_SilkS, 0.9)
-    add_text(board, "REV C - NOT BENCH VALIDATED", 140.0, 136.0, pcbnew.B_SilkS, 0.8)
+    add_text(board, BOARD_MARKING_TEXT, 118.0, 158.3, pcbnew.F_SilkS, 0.9)
+    add_text(board, BENCH_STATUS_TEXT, 140.0, 136.0, pcbnew.B_SilkS, 0.8)
     # Owner's text (added by hand in KiCad, 2026-11-29): left/bottom anchored.
     add_text(board, "Made on Earth by \nhumans... and AI.", 164.5, 131.5, pcbnew.F_SilkS, 1.0,
              hjust=pcbnew.GR_TEXT_H_ALIGN_LEFT, vjust=pcbnew.GR_TEXT_V_ALIGN_BOTTOM)
     add_text(board, "SPK: BTL - NO PIN IS GND", 166.0, 158.6, pcbnew.F_SilkS, 0.8)
-    add_text(board, "J5 LAMP", 142.9, 158.6, pcbnew.F_SilkS, 0.8)
+    add_text(board, "LAMP", 142.9, 158.6, pcbnew.F_SilkS, 0.8)
     add_text(board, "+", 148.0, 158.6, pcbnew.F_SilkS, 0.8)   # J5 pin 1
     add_text(board, "-", 150.0, 158.6, pcbnew.F_SilkS, 0.8)   # J5 pin 2
-    # Supply-select links (refs are on F.Fab): rail name beside each footprint.
+    # Supply-select links: rail name beside each footprint.
     add_text(board, "5V", 139.4, 147.6, pcbnew.F_SilkS, 0.8)    # R25
     add_text(board, "3V3", 139.0, 150.6, pcbnew.F_SilkS, 0.8)   # R26 (DNP)
     add_text(board, "FIT 1", 141.9, 149.1, pcbnew.F_SilkS, 0.8)
     add_text(board, "LAMP: R25=5V OR R26=3V3, NOT BOTH", 140.0, 157.5, pcbnew.B_SilkS, 0.8)
-    # Test-pad names on the front silkscreen, under each pad.
-    for ref, net in design.TESTPOINTS:
-        x, y, _r, _s = PLACEMENT[ref]
-        add_text(board, TP_LABELS.get(net, net), x, y + 1.45, pcbnew.F_SilkS, 0.8)
+    add_test_point_key_title(board)
+    for _ref, _net, caption, x, y in test_point_key_entries():
+        add_text(board, caption, x, y, pcbnew.F_SilkS, 0.8, hjust=pcbnew.GR_TEXT_H_ALIGN_LEFT)
     add_fixed_tracks(board)
     add_ldo_heat_vias(board)
     fit_u2_thermal_vias(board)
     fit_usb_c_slots(board)
     print(f"widened {widen_small_holes(board)} thermal-via pads to {MIN_DRILL_MM} mm drill")
+    place_silk_references(board, reserve_space=True)
     print(f"widened {widen_thin_silk(board)} silkscreen strokes to {SILK_MIN_WIDTH_MM} mm")
 
     board.Save(OUT)

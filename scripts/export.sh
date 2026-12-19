@@ -7,12 +7,13 @@ SCH=hardware/soundboard.kicad_sch
 PCB=hardware/soundboard.kicad_pcb
 OUT=manufacturing
 mkdir -p reports "$OUT"
-rm -rf "${OUT:?}"/*
 
 kicad-cli version > reports/kicad-version.txt
 kicad-cli sch erc --exit-code-violations -o reports/erc.rpt "$SCH"
 kicad-cli pcb drc --schematic-parity --refill-zones --exit-code-violations -o reports/drc.rpt "$PCB"
+kicad-python scripts/check_dfm.py "$PCB"
 
+rm -rf "${OUT:?}"/*
 mkdir -p "$OUT/gerbers"
 kicad-cli pcb export gerbers --check-zones --subtract-soldermask \
   --layers F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts \

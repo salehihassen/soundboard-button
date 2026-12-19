@@ -278,7 +278,7 @@ def main():
     print(f"removed {drop_duplicate_tracks(board)} duplicate track segments")
     print(f"removed {drop_dangling_tracks(board)} dangling router stubs")
     from gen_pcb import clean_silkscreen
-    print("silkscreen clean-up: trimmed %d lines, dropped %d shapes, moved %d refs to Fab" % clean_silkscreen(board))
+    print("silkscreen clean-up: trimmed %d lines, dropped %d shapes, moved %d library texts to Fab" % clean_silkscreen(board))
     filler = pcbnew.ZONE_FILLER(board)
     filler.Fill(board.Zones())
     board.Save(PCB)

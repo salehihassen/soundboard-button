@@ -35,6 +35,14 @@
 | Connector GND pins (J3/J4/J5) get a solid zone connection | The re-route left J4's GND pin with a single thermal spoke (`starved_thermal`). A solid connection also helps with wire strain. It's harder to solder by hand, so preheat or use a bigger tip. |
 | The board was re-routed | Adding J5 changed the netlist, so the earlier candidate (486 segments) was replaced. The new committed board is the release candidate and needs a fresh human or Gemini Neon review. |
 
+## Rev D silkscreen (2026-12-19)
+
+The owner requested a board-side BOM reference at every footprint for hand assembly.
+Rev D uses native KiCad reference fields on the component-side silkscreen, including DNP
+footprints, test points, and mounting holes. Each reference is positioned against its
+footprint in `scripts/gen_pcb.py`. The front-side test-point key maps TP numbers to signal names.
+The silkscreen-only generator preserves the reviewed Rev C placement, routing and schematic.
+
 ## Rev C: buck replaced by an LDO (2026-11-29, supply)
 
 The AP63203WU-7 had 0 stock at LCSC, and on 2026-11-29 Mouser showed 0 stock with a 224-day lead time
