@@ -1,6 +1,8 @@
 # Agent guide
 
 - Work inside `nix develop` (or `.#hardware` / `.#test`). Don't install tools globally or edit NixOS/Home Manager config.
+- Use the KiCad package pinned by the repo flake for both the GUI and CLI.
+  Open the project from the repo root with `nix develop .#hardware -c kicad hardware/soundboard.kicad_pro`.
 - **Hardware is generated.** Edit `scripts/design.py` (parts and nets), `hardware/pinmap.json` (MCU pins),
   `scripts/gen_pcb.py` (placement) or `hardware/design_rules.json` (rules). Then run `./scripts/all.sh`.
   Never hand-edit `hardware/*.kicad_*`. If a manual KiCad edit is unavoidable, stop regenerating the board
