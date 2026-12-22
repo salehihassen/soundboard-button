@@ -65,8 +65,25 @@ the ESP32 scales the samples, and a knob or slider just sets the level. It still
 
 - [ ] Choose encoder or pot, assign its GPIOs in `hardware/pinmap.json`, add the connector, and add the firmware volume input.
 
+### Avoid leadless amp packages (requested 2026-12-21)
+
+Rev C bring-up showed that U2's TQFN pads stick out only about 0.3 mm past the body. Pins 7, 8 (+5V_AMP) and probably 2 (GAIN)
+didn't wet after reflow, and the iron can't reach them. The MAX98357A only comes in TQFN and WLP, so for Rev D:
+
+- Use an I2S class-D amp in a leaded package (SOIC/SOP/MSOP-class) that can be soldered with an iron, or put a pre-assembled
+  amp breakout (e.g. a MAX98357A board) on a pin header instead of the bare chip.
+- More generally, avoid leadless packages (QFN/DFN/WLP/BGA) whose pads barely clear the body, unless they come on an adapter board.
+  The ESP32-S3-WROOM-1 module and the 16-pin USB-C receptacle (J1) were fine to hand-assemble and can stay.
+
+- [ ] Choose the Rev D amp (leaded part or breakout). Check its datasheet and US stock (Mouser/DigiKey), then update
+      `hardware/SPEC.md`, `docs/ORDERING.md`, the firmware pin/I2S config if it changes, and the enclosure if a breakout needs room.
+
 ### Rev D checklist
 
+- [ ] Verify that every footprint on the final Rev D board has a readable reference designator on its component-side
+      silkscreen, including DNP parts, test points, and mounting holes. Place each label close to its footprint
+      and align it with a footprint edge or centerline for easy BOM lookup during hand assembly. Review the
+      fabrication plots after any placement or routing changes.
 - [ ] Decide the GPIO changes and update `hardware/pinmap.json`, which feeds the schematic and `firmware/main/pinmap.h`.
 - [ ] Choose the buck and inductor. Re-check LCSC and Mouser stock, download the datasheets into
       `hardware/datasheets/MANIFEST.md`, and size L, CIN, COUT and the FB divider from the datasheet.
