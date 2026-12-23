@@ -30,6 +30,12 @@
 #define EMIT_BLOCK 240          /* mono input samples per I2S write */
 #define MAX_STALLS 4
 
+#ifdef CONFIG_SB_SHORT_PRESS_STOPS
+#define SHORT_PRESS_STOPS 1
+#else
+#define SHORT_PRESS_STOPS 0
+#endif
+
 static const char *TAG = "player";
 
 typedef enum {
@@ -430,7 +436,8 @@ static void handle_request(sb_request_t req)
 
         switch (r) {
         case PLAY_CANCELLED:
-            req = slot_take(); /* the newest gesture, never a stale one */
+            /* The newest gesture, never a stale one. A short press only stops. */
+            req = sb_request_after_cancel(slot_take(), SHORT_PRESS_STOPS);
             break;
         case PLAY_DECODE_ERROR:
             led_flash(SB_LED_DECODE_ERROR);

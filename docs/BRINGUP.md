@@ -62,7 +62,7 @@ Rev C: U3 is an LDO (LDL1117S33R). Under load it runs warm (about +20 °C), whic
 
 | Test | Target | Result |
 |---|---|---|
-| Short/long press, rapid presses | Exactly one correct event per gesture; interruption works | |
+| Short/long press, rapid presses | Exactly one correct event per gesture; a short press during playback stops it, a long press switches to the favorite | |
 | Button lamp | On while playing, fades after; no flicker when a press interrupts a sound | |
 | 100 random selections | No immediate repeats with >1 valid file; every file plays at least once | |
 | 3 FAT32 cards (8-32 GB, different brands) | Mount and play reliably; record card model and latency | |

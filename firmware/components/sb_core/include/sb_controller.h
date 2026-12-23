@@ -4,7 +4,8 @@
  * Gestures become requests in a single-slot, latest-wins mailbox: posting
  * overwrites any request the player has not yet taken, so stale presses are
  * never queued. The player polls sb_slot_pending() between decode chunks
- * and abandons the current file as soon as a newer request exists.
+ * and abandons the current file as soon as a newer request exists;
+ * sb_request_after_cancel() then says what, if anything, plays next.
  *
  * sb_slot_t has no locking of its own; on target every access is wrapped in
  * a critical section (see main/player.c). The decision function is pure.
@@ -42,6 +43,11 @@ sb_request_t sb_slot_take(sb_slot_t *s);
 bool sb_slot_pending(const sb_slot_t *s);
 
 sb_request_t sb_request_from_gesture(sb_gesture_t g);
+
+/* The request to act on after `req` cancelled playback. With tap_stops, a
+ * short press only stops the sound (the next press plays a new one); a long
+ * press still switches to the favorite. */
+sb_request_t sb_request_after_cancel(sb_request_t req, bool tap_stops);
 
 typedef enum {
     SB_CARD_ABSENT = 0,

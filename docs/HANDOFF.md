@@ -22,7 +22,7 @@ microSD (FAT32)
 - On startup mount card read-only where practical, index regular `.mp3` files in `sounds/` (case-insensitive extension), ignore hidden/system files, and check favorite separately. Bound memory and number of files (initial target 1,000). Support long filenames and spaces. Do not modify user files.
 - Debounce both edges (initial 20 ms); measure held duration using monotonic time. A release before 500 ms triggers random selection. At 500 ms trigger favorite once, without waiting for release. Release after a long press must not trigger anything. No playback on initial down edge.
 - Random selection is uniform over eligible files, excluding the previous random choice when there is more than one; a single file may repeat. Favorite is not part of the random pool by default.
-- A new recognized gesture interrupts playback cleanly; no queued stale requests. Keep button scanning independent of decoding and card I/O. Handle malformed or unsupported audio, missing favorite, empty folder, missing card and removal without crash or reboot loop. Missing favorite produces an error indication, not an unexpected random sound.
+- A new recognized gesture interrupts playback cleanly; no queued stale requests. A short press during playback stops it (the next short press plays a new sound); a long press switches to the favorite. Keep button scanning independent of decoding and card I/O. Handle malformed or unsupported audio, missing favorite, empty folder, missing card and removal without crash or reboot loop. Missing favorite produces an error indication, not an unexpected random sound.
 - Use an LED for ready/error indication; define patterns in README. Rescan on card insertion if socket detect is available; otherwise document explicit recovery/reinsert or reboot behavior. Avoid writes to the card.
 - Initial supported media: FAT32 microSD/SDHC (test 8–32 GB), MP3 CBR/VBR, mono/stereo, common 44.1/48 kHz sample rates. Test additional formats before claiming support. No exFAT guarantee.
 - Targets, not measured results: ready within 2 s for representative cards; p95 short-release-to-audible latency ≤150 ms and long-threshold-to-audible ≤150 ms on a typical healthy card; no audible boot pop where practical. Record actual performance and test conditions.
@@ -152,7 +152,7 @@ Check `--help` on pinned version before scripting additional export flags. Run o
 
 | Test | Acceptance target |
 |---|---|
-| Short/long press, rapid presses | Exactly one correct event per gesture; interruption works |
+| Short/long press, rapid presses | Exactly one correct event per gesture; a short press during playback stops it, a long press switches to the favorite |
 | 100 random selections | No immediate repeats with >1 valid file; all files eligible |
 | 3 representative FAT32 cards | Mount/play reliably; record card type and latency |
 | Missing/corrupt/removed media | No crash; understandable indication; documented recovery |

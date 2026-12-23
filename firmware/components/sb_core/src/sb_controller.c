@@ -44,6 +44,11 @@ sb_request_t sb_request_from_gesture(sb_gesture_t g)
     }
 }
 
+sb_request_t sb_request_after_cancel(sb_request_t req, bool tap_stops)
+{
+    return (tap_stops && req == SB_REQ_RANDOM) ? SB_REQ_NONE : req;
+}
+
 static sb_action_t error_action(sb_led_pattern_id_t code)
 {
     sb_action_t a = {SB_ACTION_ERROR, SB_RANDOM_NONE, code};

@@ -64,6 +64,15 @@ menu "Soundboard"
         range 1 100
         default 100
 
+    config SB_SHORT_PRESS_STOPS
+        bool "Short press during playback stops it"
+        default y
+        help
+            A short press while a sound plays stops it, and the next short
+            press plays a new random sound. A long press always switches to
+            the favorite. Disable to make a short press interrupt with a new
+            random sound instead.
+
     config SB_AMP_POWER_DELAY_MS
         int "Delay after boot before enabling the amplifier rail (ms)"
         range 0 5000
