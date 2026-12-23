@@ -46,7 +46,8 @@ sb_request_t sb_request_from_gesture(sb_gesture_t g);
 
 /* The request to act on after `req` cancelled playback. With tap_stops, a
  * short press only stops the sound (the next press plays a new one); a long
- * press still switches to the favorite. */
+ * press still switches to the favorite. Pass tap_stops false if the
+ * cancelled sound was not audible yet. */
 sb_request_t sb_request_after_cancel(sb_request_t req, bool tap_stops);
 
 typedef enum {

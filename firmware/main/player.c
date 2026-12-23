@@ -240,7 +240,8 @@ static bool grow_out(uint32_t needed)
     return true;
 }
 
-static play_result_t play_file(const char *path)
+/* *audible reports whether any audio reached the amp before returning. */
+static play_result_t play_file(const char *path, bool *audible)
 {
     uint32_t t0 = board_now_ms();
     play_result_t result = PLAY_DONE;
@@ -252,6 +253,7 @@ static play_result_t play_file(const char *path)
     sb_decode_guard_t guard;
     sb_upsampler_t up;
 
+    *audible = false;
     sb_decode_guard_init(&guard);
     sb_upsampler_init(&up, 1);
 
@@ -345,6 +347,7 @@ static play_result_t play_file(const char *path)
                     }
                     sb_upsampler_init(&up, plan.factor);
                     started = true;
+                    *audible = true;
                     lamp_set_playing(true); /* only for audio that really plays */
                     ESP_LOGI(TAG, "%lu Hz x%u ch -> %lu Hz, gain %u, first audio after %lu ms",
                              (unsigned long)info.sample_rate, info.channel, (unsigned long)plan.out_rate,
@@ -429,15 +432,18 @@ static void handle_request(sb_request_t req)
 
         ESP_LOGI(TAG, "play %s", s_path);
         led_set_base(SB_LED_PLAYING);
-        play_result_t r = play_file(s_path);
+        bool audible;
+        play_result_t r = play_file(s_path, &audible);
         lamp_set_playing(false);
         led_set_base(idle_pattern());
         ESP_LOGI(TAG, "%s: %s", s_path, result_name(r));
 
         switch (r) {
         case PLAY_CANCELLED:
-            /* The newest gesture, never a stale one. A short press only stops. */
-            req = sb_request_after_cancel(slot_take(), SHORT_PRESS_STOPS);
+            /* The newest gesture, never a stale one. With SHORT_PRESS_STOPS a
+             * short press only stops, unless nothing was audible yet (slow
+             * open, long ID3 tag): then it picks a new sound, as when idle. */
+            req = sb_request_after_cancel(slot_take(), SHORT_PRESS_STOPS && audible);
             break;
         case PLAY_DECODE_ERROR:
             led_flash(SB_LED_DECODE_ERROR);

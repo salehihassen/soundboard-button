@@ -91,8 +91,10 @@ input task (core 0, prio 23, 1 ms)            led task (core 0, 10 ms)
   request is taken, never an older one.
 - **Short press stops.** If the request that stopped the file was a SHORT,
   nothing new plays (`SB_SHORT_PRESS_STOPS`, default on), so two taps skip
-  to a new sound. A LONG still switches straight to the favorite. With the
-  option off, a SHORT interrupts with a new random sound.
+  to a new sound. A LONG still switches straight to the favorite. A SHORT
+  that lands before the file produced any audio (slow open, large ID3 tag)
+  picks a new sound instead, as if idle. With the option off, a SHORT
+  interrupts with a new random sound.
 - **Serialised card access.** The player task does every mount, scan, open
   and read, so filesystem access and the playback lifecycle are serialised
   in one task.
@@ -351,8 +353,8 @@ BUTTON and I2S DIN/SD_MODE.
    The log should read `scan: 12 sounds, favorite present` and list the
    ignored entries.
 3. **Short press** (<0.5 s). A random tone plays, and the LED shows the
-   playing pattern, then solid again. Do 100 short presses and log the
-   `play` lines: there should be no immediate repeats, and every eligible
+   playing pattern, then solid again. Play 100 sounds (let each finish, or
+   double-tap to skip the long ones) and log the `play` lines: there should be no immediate repeats, and every eligible
    file should appear. The corrupt, damaged and empty files should each give
    a 4-blink and no reboot.
 4. **Long press** (hold ≥0.5 s). The favorite chord should start at about
