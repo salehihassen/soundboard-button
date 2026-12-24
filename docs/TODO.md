@@ -78,6 +78,17 @@ didn't wet after reflow, and the iron can't reach them. The MAX98357A only comes
 - [ ] Choose the Rev D amp (leaded part or breakout). Check its datasheet and US stock (Mouser/DigiKey), then update
       `hardware/SPEC.md`, `docs/ORDERING.md`, the firmware pin/I2S config if it changes, and the enclosure if a breakout needs room.
 
+### Bigger USB-C shield pads (requested 2026-12-23)
+
+Rev C bring-up: J1's four shield pads (stock `USB_C_Receptacle_HRO_TYPE-C-31-M-12`) are 1.1 mm wide around
+0.65 mm slots, so the copper ring is only about 0.2 mm wide. Solder balled up on the connector shell instead of wetting
+the pad, and on one board the connector tore off and took the shield pads, one VBUS pad, one GND pad and B6 (USB_DP) with it.
+The shield pegs are also shorter than the 1.6 mm board, so they never come out the back.
+
+- [ ] Enlarge J1's shield pads (wider copper ring, both sides) so an iron can heat them and solder can wet them. Keep the stock
+      slot sizes and check clearance to the signal pads. The stock footprint can't be edited, so this needs a
+      project footprint or an override in `scripts/gen_pcb.py`; record it in `reports/DECISIONS.md`.
+
 ### Rev D checklist
 
 - [ ] Verify that every footprint on the final Rev D board has a readable reference designator on its component-side
