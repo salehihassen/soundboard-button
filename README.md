@@ -1,7 +1,8 @@
 # Soundboard button
 
 A USB-powered button that plays MP3s from a microSD card. A **short press** plays a random
-file from `/sounds`. **Holding for 500 ms** plays `/favorite.mp3` once. A lit arcade button's
+file from `/sounds`, and a short press while a sound plays stops it. **Holding for 500 ms**
+plays `/favorite.mp3` once, even mid-sound. A lit arcade button's
 lamp (J5) lights while a sound plays and fades out afterwards.
 ESP32-S3-WROOM-1 + MAX98357A I2S amplifier + microSD (SPI) on a 4-layer, 80×60 mm board.
 

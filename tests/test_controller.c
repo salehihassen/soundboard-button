@@ -41,6 +41,13 @@ static void test_gesture_mapping(void)
     CHECK_EQ(sb_request_from_gesture(SB_GESTURE_SHORT), SB_REQ_RANDOM);
     CHECK_EQ(sb_request_from_gesture(SB_GESTURE_LONG), SB_REQ_FAVORITE);
     CHECK_EQ(sb_request_from_gesture(SB_GESTURE_NONE), SB_REQ_NONE);
+
+    CHECK_EQ(sb_request_after_cancel(SB_REQ_RANDOM, true), SB_REQ_NONE);
+    CHECK_EQ(sb_request_after_cancel(SB_REQ_FAVORITE, true), SB_REQ_FAVORITE);
+    CHECK_EQ(sb_request_after_cancel(SB_REQ_RANDOM, false), SB_REQ_RANDOM);
+    CHECK_EQ(sb_request_after_cancel(SB_REQ_FAVORITE, false), SB_REQ_FAVORITE);
+    CHECK_EQ(sb_request_after_cancel(SB_REQ_NONE, true), SB_REQ_NONE);
+    CHECK_EQ(sb_request_after_cancel(SB_REQ_NONE, false), SB_REQ_NONE);
 }
 
 static void test_decide_card_states(void)
@@ -133,26 +140,44 @@ typedef struct {
     int started;
     int cancelled;
     int completed;
+    bool tap_stops;
+    uint32_t start_delay_ms; /* open + first decode before audio (0 = instant) */
+    uint32_t delay_ms;
+    bool audible;
     sb_action_kind_t started_kinds[16];
 } player_sim_t;
 
 static void player_tick(player_sim_t *p, sb_slot_t *slot, sb_index_t *idx, sb_random_t *r, bool fav)
 {
+    sb_request_t req = SB_REQ_NONE;
+
     if (p->active && sb_slot_pending(slot)) {
         p->active = false; /* close file, stop decoder, zero I2S */
         p->cancelled++;
+        req = sb_request_after_cancel(sb_slot_take(slot), p->tap_stops && p->audible);
+    } else if (!p->active) {
+        req = sb_slot_take(slot);
     }
     if (!p->active) {
-        sb_request_t req = sb_slot_take(slot);
         sb_action_t a = sb_controller_decide(req, SB_CARD_READY, idx, fav, r);
         if (a.kind == SB_ACTION_PLAY_FILE || a.kind == SB_ACTION_PLAY_FAVORITE) {
             p->playing = a;
             p->active = true;
             p->remaining_ms = 3000;
+            p->delay_ms = p->start_delay_ms;
+            p->audible = p->delay_ms == 0;
             if (p->started < 16) {
                 p->started_kinds[p->started] = a.kind;
             }
             p->started++;
+        }
+        return;
+    }
+    if (!p->audible) {
+        if (p->delay_ms <= 10) {
+            p->audible = true;
+        } else {
+            p->delay_ms -= 10;
         }
         return;
     }
@@ -175,6 +200,7 @@ static void test_gesture_during_playback_interrupts(void)
     uint32_t t;
 
     memset(&p, 0, sizeof p);
+    p.tap_stops = false; /* old behaviour: a short press interrupts with a new sound */
     sb_random_init(&r, test_rng, &seed);
     make_index(&idx, 3);
     sb_slot_init(&slot);
@@ -195,6 +221,76 @@ static void test_gesture_during_playback_interrupts(void)
     CHECK_EQ(p.cancelled, 2);
     CHECK_EQ(p.completed, 1);
     CHECK_EQ(slot.dropped, 0);
+}
+
+static void test_short_press_during_playback_stops(void)
+{
+    uint32_t seed = 77;
+    sb_random_t r;
+    sb_index_t idx;
+    sb_slot_t slot;
+    sb_gesture_state_t g;
+    player_sim_t p;
+    uint32_t t;
+
+    memset(&p, 0, sizeof p);
+    p.tap_stops = true;
+    sb_random_init(&r, test_rng, &seed);
+    make_index(&idx, 3);
+    sb_slot_init(&slot);
+    sb_gesture_init(&g, false, 0);
+
+    for (t = 0; t < 9000; t++) {
+        /* short plays; long switches to the favorite; short stops it;
+         * short plays again; a short 300 ms later stops that too */
+        bool pressed = (t >= 100 && t < 250) || (t >= 1000 && t < 1800) || (t >= 2500 && t < 2600) ||
+                       (t >= 3000 && t < 3100) || (t >= 3300 && t < 3400);
+        sb_slot_post(&slot, sb_request_from_gesture(sb_gesture_update(&g, pressed, t)));
+        if (t % 10 == 0) {
+            player_tick(&p, &slot, &idx, &r, true);
+        }
+    }
+    CHECK_EQ(p.started, 3);
+    CHECK_EQ(p.started_kinds[0], SB_ACTION_PLAY_FILE);
+    CHECK_EQ(p.started_kinds[1], SB_ACTION_PLAY_FAVORITE);
+    CHECK_EQ(p.started_kinds[2], SB_ACTION_PLAY_FILE);
+    CHECK_EQ(p.cancelled, 3);
+    CHECK_EQ(p.completed, 0);
+    CHECK(!p.active);
+    CHECK_EQ(slot.dropped, 0);
+}
+
+static void test_short_press_before_audio_picks_again(void)
+{
+    /* A slow open: the second tap lands before any audio, so it must not be
+     * swallowed as a stop. */
+    uint32_t seed = 9;
+    sb_random_t r;
+    sb_index_t idx;
+    sb_slot_t slot;
+    sb_gesture_state_t g;
+    player_sim_t p;
+    uint32_t t;
+
+    memset(&p, 0, sizeof p);
+    p.tap_stops = true;
+    p.start_delay_ms = 400;
+    sb_random_init(&r, test_rng, &seed);
+    make_index(&idx, 3);
+    sb_slot_init(&slot);
+    sb_gesture_init(&g, false, 0);
+
+    for (t = 0; t < 1500; t++) {
+        bool pressed = (t >= 100 && t < 150) || (t >= 250 && t < 300);
+        sb_slot_post(&slot, sb_request_from_gesture(sb_gesture_update(&g, pressed, t)));
+        if (t % 10 == 0) {
+            player_tick(&p, &slot, &idx, &r, true);
+        }
+    }
+    CHECK_EQ(p.started, 2);
+    CHECK_EQ(p.cancelled, 1);
+    CHECK(p.active);
+    CHECK(p.audible);
 }
 
 static void test_burst_while_busy_keeps_only_latest(void)
@@ -295,6 +391,8 @@ int main(void)
     RUN(test_decide_empty_one_multiple);
     RUN(test_favorite_absent_never_plays_random);
     RUN(test_gesture_during_playback_interrupts);
+    RUN(test_short_press_during_playback_stops);
+    RUN(test_short_press_before_audio_picks_again);
     RUN(test_burst_while_busy_keeps_only_latest);
     RUN(test_led_patterns);
     RUN(test_persistent_overlay_expires);
